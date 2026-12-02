@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { PublicationRecord } from "@src/types";
 import { trData } from "@src/utils/i18n";
+import {
+  canEditOwnedRecord,
+  recordInvolvesUser,
+} from "@src/utils/permissions";
 
 interface PublicationsPageProps extends SharedPageProps {
   crud: CrudHandle<PublicationRecord>;
@@ -24,11 +28,26 @@ export function PublicationsPage({
   const [typeFilter, setTypeFilter] = useState("all");
   const [selectedPub, setSelectedPub] = useState<PublicationRecord | null>(null);
 
+  const isOwnPublication = (p: PublicationRecord) =>
+    recordInvolvesUser(user, [p.authors]);
+
+  const canEditPublication = (p: PublicationRecord) =>
+    canEditOwnedRecord(user.role, isOwnPublication(p), p.approvalStatus);
+
+  const visiblePublications = useMemo<PublicationRecord[]>(() => {
+    if (user.role === "admin") return crud.items;
+    if (user.role === "teacher") {
+      return crud.items.filter((p) => isOwnPublication(p));
+    }
+    return [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crud.items, user]);
+
   return (
     <TableList<PublicationRecord>
       breadcrumbLabel={t.nav.publications}
       title={t.publications.listTitle}
-      data={crud.items}
+      data={visiblePublications}
       searchQuery={search}
       onSearchChange={setSearch}
       searchPlaceholder={t.publications.searchPlaceholder}
@@ -54,9 +73,11 @@ export function PublicationsPage({
         ],
         predicate: (p, f) => p.journalType === f,
       }}
-      canCreate={perm("publications").create}
-      canEdit={perm("publications").edit}
-      canDelete={perm("publications").delete}
+      canCreate={
+        user.role !== "student" && perm("publications").create
+      }
+      canEdit={canEditPublication}
+      canDelete={user.role === "admin" && perm("publications").delete}
       selectedItem={selectedPub}
       onSelectItem={setSelectedPub}
       columns={[
@@ -178,6 +199,7 @@ export function PublicationsPage({
             authorsCount: 1,
             language: "Tiếng Anh",
             semesterYear: "Học kỳ 1 / 2025-2026",
+            ...(user.role === "teacher" ? { authors: user.fullName } : {}),
           },
           fields: [
             { name: "title", label: t.publications.colTitle, tab: "t1", required: true },

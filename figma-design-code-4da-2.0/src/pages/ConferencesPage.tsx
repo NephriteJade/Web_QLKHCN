@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { ConferenceRecord } from "@src/types";
 import { trData } from "@src/utils/i18n";
 

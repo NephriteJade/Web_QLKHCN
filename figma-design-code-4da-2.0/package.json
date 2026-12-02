@@ -1,8 +1,8 @@
 {
-  "name": "app",
-  "displayName": "App",
+  "name": "vju-science-management",
+  "displayName": "VJU Science Management",
   "private": true,
-  "description": "Minimal Agent-Native app.",
+  "description": "Hệ thống quản lý khoa học công nghệ - Trường Đại học Việt Nhật.",
   "type": "module",
   "scripts": {
     "migrate:production": "tsx scripts/migrate-production.ts && pnpm db:migrate",
@@ -10,12 +10,9 @@
     "build": "agent-native build",
     "start": "agent-native start",
     "typecheck": "agent-native typecheck",
-    "action": "agent-native action",
-    "script": "agent-native script",
     "test": "vitest --run --passWithNoTests",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "agent-native db-migrate",
-    "agent-native:doctor": "agent-native doctor"
+    "db:migrate": "agent-native db-migrate"
   },
   "dependencies": {
     "@agent-native/agentkit": "0.226.0",
@@ -112,15 +109,5 @@
   "engines": {
     "node": ">=22.22.0"
   },
-  "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748",
-  "agent-native": {
-    "scaffold": {
-      "template": "builder-code-starter",
-      "frameworkSkills": "default",
-      "templateRef": "@agent-native/core@0.226.0",
-      "templateSource": "bundled",
-      "coreVersion": "0.226.0",
-      "shape": "standalone"
-    }
-  }
+  "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748"
 }

@@ -6,6 +6,12 @@ export const API_BASE_URL =
       ?.VITE_API_BASE_URL) ||
   "";
 
+/**
+ * True when a Backend base URL is configured. In that mode the CRUD hooks load
+ * data from the API instead of the bundled seed data.
+ */
+export const isApiConfigured = API_BASE_URL.trim().length > 0;
+
 export const API_ENDPOINTS = {
   auth: {
     login: "/api/auth/login",

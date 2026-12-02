@@ -1,10 +1,8 @@
 import { configureTracking } from "@agent-native/core/client/analytics";
 import { appPath } from "@agent-native/core/client/api-path";
-import { useDbSync } from "@agent-native/core/client/hooks";
 import { createAgentNativeQueryClient } from "@agent-native/core/client/hooks";
 import { getThemeInitScript } from "@agent-native/core/client/ui";
 import { AppProviders } from "@agent-native/toolkit/app/providers";
-import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import type { LinksFunction } from "react-router";
@@ -14,9 +12,7 @@ import { AppToolkitProvider } from "@src/components/common/ToolkitProvider";
 import { AuthProvider } from "@src/contexts/AuthContext";
 import { LanguageProvider } from "@src/contexts/LanguageContext";
 import { NotificationProvider } from "@src/contexts/NotificationContext";
-import { useNavigationState } from "@src/hooks/use-navigation-state";
 import { APP_NAME, APP_TITLE } from "@src/utils/app-config";
-import { TAB_ID } from "@src/utils/tab-id";
 
 import stylesheet from "./global.css?url";
 
@@ -78,25 +74,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function DbSyncSetup() {
-  const qc = useQueryClient();
-  useNavigationState();
-  useDbSync({
-    queryClient: qc,
-    ignoreSource: TAB_ID,
-  });
-  return null;
-}
-
 export default function Root() {
   const [queryClient] = useState(() => createAgentNativeQueryClient());
   return (
     <AppToolkitProvider>
-      <AppProviders queryClient={queryClient}>
+      {/*
+        The app owns authentication (src/contexts/AuthContext.tsx +
+        src/components/auth/AuthGuard.tsx). `sessionBypass` keeps the
+        framework's `/sign-in` screen from rendering before the custom
+        "Đăng nhập hệ thống" page on a fresh browser. Server-side routes such
+        as `/api` and `/_agent-native/*` remain protected by the framework.
+      */}
+      <AppProviders queryClient={queryClient} sessionBypass disableWebMcp>
         <LanguageProvider>
           <AuthProvider>
             <NotificationProvider>
-              <DbSyncSetup />
               <AppLayout>
                 <Outlet />
               </AppLayout>

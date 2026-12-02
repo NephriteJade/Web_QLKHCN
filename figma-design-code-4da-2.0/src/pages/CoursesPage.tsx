@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { CourseRow } from "@src/types";
 import { trData } from "@src/utils/i18n";
 
@@ -9,6 +9,7 @@ interface CoursesPageProps extends SharedPageProps {
 }
 
 export function CoursesPage({
+  user,
   currentLang,
   t,
   perm,
@@ -46,9 +47,9 @@ export function CoursesPage({
         ],
         predicate: (c, f) => !c.level || c.level === f,
       }}
-      canCreate={perm("courses").create}
-      canEdit={perm("courses").edit}
-      canDelete={perm("courses").delete}
+      canCreate={user.role === "admin" && perm("courses").create}
+      canEdit={user.role === "admin" && perm("courses").edit}
+      canDelete={user.role === "admin" && perm("courses").delete}
       selectedItem={selectedCourse}
       onSelectItem={setSelectedCourse}
       columns={[

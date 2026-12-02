@@ -1,9 +1,8 @@
 // App tables live here, defined with Drizzle's PostgreSQL builders. Local dev
 // runs them on PGlite and hosted deploys on Postgres.
 //
-// After editing this file, run `pnpm db:generate` and restart the dev server
-// (see `drizzle/START_HERE.md`). Example table, private to its creator unless
-// shared (see the `sharing` skill) — uncomment and adapt:
+// After editing this file, run `pnpm db:generate` and restart the dev server.
+// Example table, private to its creator unless shared — uncomment and adapt:
 //
 // import { sql } from "drizzle-orm";
 // import { boolean, pgTable, text } from "drizzle-orm/pg-core";

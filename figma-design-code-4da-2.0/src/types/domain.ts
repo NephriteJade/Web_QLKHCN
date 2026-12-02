@@ -246,7 +246,8 @@ export interface AccountRecord extends WorkflowFields {
   notes?: string;
 }
 
-export interface ConferenceRecord extends WorkflowFields {
+/** Danh mục hội thảo/sự kiện quốc tế (không phải hồ sơ phê duyệt). */
+export interface ConferenceRecord {
   stt: string;
   conference: string;
   organizer?: string;

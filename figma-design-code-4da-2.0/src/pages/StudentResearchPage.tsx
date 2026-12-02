@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { StudentResearchRecord } from "@src/types";
 import { trData } from "@src/utils/i18n";
+import {
+  canEditOwnedRecord,
+  recordInvolvesUser,
+} from "@src/utils/permissions";
 
 interface StudentResearchPageProps extends SharedPageProps {
   crud: CrudHandle<StudentResearchRecord>;
@@ -31,28 +35,38 @@ export function StudentResearchPage({
     return t.statuses.done;
   };
 
-  const isOwnStudentResearch = (r: StudentResearchRecord) => {
-    const needles = [user.fullName, user.username, user.code]
-      .map((v) => (v || "").trim().toLowerCase())
-      .filter(Boolean);
-    const owners = (r.students || "")
-      .split(",")
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean);
-    return owners.some((owner) => needles.includes(owner));
-  };
+  const isOwnStudentResearch = (r: StudentResearchRecord) =>
+    recordInvolvesUser(user, [r.students]);
+
+  const isSupervisedByCurrentTeacher = (r: StudentResearchRecord) =>
+    recordInvolvesUser(user, [r.supervisor]);
 
   const canEditStudentResearch = (r: StudentResearchRecord) => {
-    if (user.role === "admin") return true;
-    if (user.role !== "student") return true;
-    if (!isOwnStudentResearch(r)) return false;
-    const approvalStatus = (r as any).approvalStatus as string | undefined;
-    return approvalStatus === "notSubmitted" || approvalStatus === "supplement";
+    if (user.role === "student") {
+      return canEditOwnedRecord(
+        user.role,
+        isOwnStudentResearch(r),
+        r.approvalStatus,
+      );
+    }
+    if (user.role === "teacher") {
+      return canEditOwnedRecord(
+        user.role,
+        isSupervisedByCurrentTeacher(r),
+        r.approvalStatus,
+      );
+    }
+    return canEditOwnedRecord(user.role, true, r.approvalStatus);
   };
 
   const visibleStudentResearch = useMemo<StudentResearchRecord[]>(() => {
-    if (user.role !== "student") return crud.items;
-    return crud.items.filter((r) => isOwnStudentResearch(r));
+    if (user.role === "student") {
+      return crud.items.filter((r) => isOwnStudentResearch(r));
+    }
+    if (user.role === "teacher") {
+      return crud.items.filter((r) => isSupervisedByCurrentTeacher(r));
+    }
+    return crud.items;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [crud.items, user]);
 
@@ -176,6 +190,8 @@ export function StudentResearchPage({
             level: "Cấp trường",
             status: "doing",
             language: "Tiếng Việt",
+            ...(user.role === "student" ? { students: user.fullName } : {}),
+            ...(user.role === "teacher" ? { supervisor: user.fullName } : {}),
           },
           fields: [
             { name: "topicCode", label: t.studentResearch.colTopicCode, tab: "t1", placeholder: "SV-2025-01" },

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { CertificateRecord, FacultyProfileRecord } from "@src/types";
 import { trData } from "@src/utils/i18n";
 
 export function LecturerInfoPage({
+  user,
   currentLang,
   t,
   perm,
@@ -41,9 +42,9 @@ export function LecturerInfoPage({
         ],
         predicate: (f, val) => f.title === val,
       }}
-      canCreate={perm("lecturer-info").create}
-      canEdit={perm("lecturer-info").edit}
-      canDelete={perm("lecturer-info").delete}
+      canCreate={user.role === "admin" && perm("lecturer-info").create}
+      canEdit={user.role === "admin" && perm("lecturer-info").edit}
+      canDelete={user.role === "admin" && perm("lecturer-info").delete}
       selectedItem={selectedFaculty}
       onSelectItem={setSelectedFaculty}
       columns={[
@@ -202,6 +203,7 @@ export function LecturerInfoPage({
 }
 
 export function CertificatePage({
+  user,
   currentLang,
   t,
   perm,
@@ -239,9 +241,9 @@ export function CertificatePage({
         ],
         predicate: (c, f) => c.gender === f,
       }}
-      canCreate={perm("certificate").create}
-      canEdit={perm("certificate").edit}
-      canDelete={perm("certificate").delete}
+      canCreate={user.role === "admin" && perm("certificate").create}
+      canEdit={user.role === "admin" && perm("certificate").edit}
+      canDelete={user.role === "admin" && perm("certificate").delete}
       selectedItem={selectedCert}
       onSelectItem={setSelectedCert}
       columns={[

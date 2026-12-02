@@ -4,9 +4,26 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 
-import { AuthService, authService } from "./authService";
+import {
+  AUTH_SESSION_VERSION,
+  AuthService,
+  authService,
+} from "./authService";
+import { AuthProvider } from "@src/contexts/AuthContext";
+import { LanguageProvider } from "@src/contexts/LanguageContext";
+import { NotificationProvider } from "@src/contexts/NotificationContext";
 import { LoginPage } from "@src/pages/LoginPage";
 import { DashboardPage } from "@src/pages/DashboardPage";
+
+function AppProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <LanguageProvider>
+      <AuthProvider>
+        <NotificationProvider>{children}</NotificationProvider>
+      </AuthProvider>
+    </LanguageProvider>
+  );
+}
 
 const STORAGE_KEY = "vju_auth_user_session";
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -58,6 +75,8 @@ describe("Auth initialization, route guard & logout flow", () => {
   });
 
   it("rejects and purges legacy or unverified seeded admin sessions in storage", () => {
+    // Session trông giống hợp lệ nhưng được tạo bởi bản cũ (thiếu
+    // sessionVersion) nên vẫn phải bị xoá để không tự đăng nhập admin.
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -66,6 +85,8 @@ describe("Auth initialization, route guard & logout flow", () => {
         fullName: "TS. Nguyễn Hoàng Nam",
         role: "admin",
         token: "legacy_token",
+        sessionVerified: true,
+        authenticatedAt: Date.now(),
       }),
     );
 
@@ -92,6 +113,7 @@ describe("Auth initialization, route guard & logout flow", () => {
     expect(res.data?.role).toBe("student");
     expect(res.data?.token).toBeTruthy();
     expect(res.data?.sessionVerified).toBe(true);
+    expect(res.data?.sessionVersion).toBe(AUTH_SESSION_VERSION);
 
     const restored = new AuthService().getCurrentUser();
     expect(restored?.username).toBe("student");
@@ -110,13 +132,15 @@ describe("Auth initialization, route guard & logout flow", () => {
 
     await act(async () => {
       root.render(
-        <MemoryRouter initialEntries={["/projects"]}>
-          <LocationProbe />
-          <Routes>
-            <Route path="/" element={<LoginPage />} />
-            <Route path="*" element={<LoginPage />} />
-          </Routes>
-        </MemoryRouter>,
+        <AppProviders>
+          <MemoryRouter initialEntries={["/projects"]}>
+            <LocationProbe />
+            <Routes>
+              <Route path="/" element={<LoginPage />} />
+              <Route path="*" element={<LoginPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AppProviders>,
       );
     });
 
@@ -144,12 +168,14 @@ describe("Auth initialization, route guard & logout flow", () => {
 
     await act(async () => {
       root.render(
-        <MemoryRouter initialEntries={["/"]}>
-          <Routes>
-            <Route path="/" element={<LoginPage />} />
-            <Route path="*" element={<LoginPage />} />
-          </Routes>
-        </MemoryRouter>,
+        <AppProviders>
+          <MemoryRouter initialEntries={["/"]}>
+            <Routes>
+              <Route path="/" element={<LoginPage />} />
+              <Route path="*" element={<LoginPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AppProviders>,
       );
     });
 

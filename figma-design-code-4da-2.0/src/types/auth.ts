@@ -16,6 +16,11 @@ export interface User {
   provider?: "credentials" | "google";
   sessionVerified?: boolean;
   authenticatedAt?: number;
+  /**
+   * Phiên bản của session được lưu. Chỉ các phiên do người dùng thực sự đăng
+   * nhập ở phiên bản hiện tại mới được khôi phục; session cũ/seed sẵn bị xoá.
+   */
+  sessionVersion?: number;
 }
 
 export interface LoginCredentials {

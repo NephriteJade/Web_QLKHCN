@@ -25,23 +25,10 @@ import { EyeIcon, EyeOffIcon, LockIcon } from "@src/components/icons/LoginIcons"
 import { Header } from "@src/components/layout/Header";
 import { Sidebar, type SidebarItemDef } from "@src/components/layout/Sidebar";
 import { useCrud } from "@src/hooks/useCrud";
+import { useLanguage } from "@src/hooks/useLanguage";
+import { useNotifications } from "@src/hooks/useNotifications";
 import { usePermissions } from "@src/hooks/usePermissions";
 import { TRANSLATIONS, type Language } from "@src/i18n/translations";
-import {
-  INITIAL_ACCOUNTS,
-  INITIAL_BACHELOR_THESES,
-  INITIAL_CERTIFICATES,
-  INITIAL_CONFERENCES,
-  INITIAL_COURSES,
-  INITIAL_FACULTY_PROFILES,
-  INITIAL_FACULTY_TOPICS,
-  INITIAL_MASTER_THESES,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_PHD_CANDIDATES,
-  INITIAL_PUBLICATIONS,
-  INITIAL_STUDENT_RESEARCH,
-  OVERVIEW_TASKS,
-} from "@src/mocks/dashboardData";
 import { AccountsPage } from "@src/pages/AccountsPage";
 import { ChangePasswordPage } from "@src/pages/ChangePasswordPage";
 import { ConferencesPage } from "@src/pages/ConferencesPage";
@@ -64,15 +51,32 @@ import type {
   ActiveCrudModal,
   ActiveDeleteConfirm,
   SharedPageProps,
-} from "@src/pages/types";
+} from "@src/types";
 import { authService } from "@src/services/authService";
-import { notificationService } from "@src/services/notificationService";
+import { dashboardService } from "@src/services/dashboardService";
+import {
+  INITIAL_ACCOUNTS,
+  INITIAL_BACHELOR_THESES,
+  INITIAL_CERTIFICATES,
+  INITIAL_CONFERENCES,
+  INITIAL_COURSES,
+  INITIAL_FACULTY_PROFILES,
+  INITIAL_FACULTY_TOPICS,
+  INITIAL_MASTER_THESES,
+  INITIAL_PHD_CANDIDATES,
+  INITIAL_PUBLICATIONS,
+  INITIAL_STUDENT_RESEARCH,
+  OVERVIEW_TASKS,
+} from "@src/services/localData";
 import {
   DEFAULT_ROLE_PERMISSIONS,
   getEffectiveRolePermissions,
   PERMISSION_MODULES,
   saveUserPermissionOverride,
 } from "@src/services/permissionService";
+import { publicationService } from "@src/services/publicationService";
+import { researchService } from "@src/services/researchService";
+import { workshopService } from "@src/services/workshopService";
 import type {
   AccountRecord,
   BachelorThesisRecord,
@@ -136,22 +140,10 @@ function DashboardContent({
     setUser(initialUser);
   }, [initialUser]);
 
-  // Đa ngôn ngữ (Language State + localStorage)
-  const [currentLang, setCurrentLang] = useState<Language>(() => {
-    if (typeof window === "undefined") return "vi";
-    const saved = window.localStorage.getItem("vju_lang");
-    return saved === "en" || saved === "ja" || saved === "vi" ? saved : "vi";
-  });
+  // Đa ngôn ngữ dùng chung toàn cục (VI / EN / JA)
+  const { currentLang, setCurrentLang, t } = useLanguage();
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("vju_lang", currentLang);
-    }
-  }, [currentLang]);
-
-  const t = TRANSLATIONS[currentLang];
 
   // Điều hướng phân hệ
   const [currentView, setCurrentView] = useState<NavItemKey>("home");
@@ -173,27 +165,20 @@ function DashboardContent({
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Hệ thống Thông báo
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() =>
-    notificationService.loadLocal() || INITIAL_NOTIFICATIONS,
-  );
+  // Hệ thống Thông báo dùng chung toàn cục
+  const { notifications, setNotifications, unreadCount, markAllAsRead } =
+    useNotifications();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
   const [selectedNotif, setSelectedNotif] = useState<NotificationItem | null>(
     null,
   );
 
-  useEffect(() => {
-    notificationService.saveLocal(notifications);
-  }, [notifications]);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
   const notifText = (item: NotificationItem, field: "title" | "content") =>
     item.i18n?.[currentLang]?.[field] || trData(item[field], currentLang);
 
   const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    markAllAsRead();
     showToast(t.markAllRead);
   };
 
@@ -266,7 +251,7 @@ function DashboardContent({
     { id: "home", label: t.nav.home, icon: () => <HomeNavIcon />, roles: ["admin", "student", "teacher"] },
     { id: "overview", label: t.nav.overview, icon: () => <OverviewNavIcon />, roles: ["admin", "student", "teacher"] },
     { id: "courses", label: t.nav.courses, icon: () => <CoursesNavIcon />, roles: ["admin", "student", "teacher"] },
-    { id: "publications", label: t.nav.publications, icon: () => <PublicationsNavIcon />, roles: ["admin"] },
+    { id: "publications", label: t.nav.publications, icon: () => <PublicationsNavIcon />, roles: ["admin", "teacher"] },
     { id: "master-guide", label: t.nav.masterGuide, icon: () => <MasterGuideNavIcon />, roles: ["admin", "teacher"] },
     { id: "bachelor-guide", label: t.nav.bachelorGuide, icon: () => <BachelorGuideNavIcon />, roles: ["admin", "student", "teacher"] },
     { id: "student-research", label: t.nav.studentResearch, icon: () => <StudentResearchNavIcon />, roles: ["admin", "student", "teacher"] },
@@ -274,7 +259,7 @@ function DashboardContent({
     { id: "phd", label: t.nav.phd, icon: () => <PhdCandidateNavIcon />, roles: ["admin", "teacher"] },
     { id: "lecturer-info", label: t.nav.lecturerInfo, icon: () => <LecturerInfoNavIcon />, roles: ["admin", "teacher"] },
     { id: "certificate", label: t.nav.certificate, icon: () => <CertificateNavIcon />, roles: ["admin", "teacher"] },
-    { id: "accounts", label: t.nav.accounts, icon: () => <AccountNavIcon />, roles: ["admin", "student", "teacher"] },
+    { id: "accounts", label: t.nav.accounts, icon: () => <AccountNavIcon />, roles: ["admin"] },
     { id: "conference", label: t.nav.conference, icon: () => <ConferenceNavIcon />, roles: ["admin", "student", "teacher"] },
   ];
 
@@ -438,64 +423,105 @@ function DashboardContent({
     });
   };
 
-  // CRUD hooks theo phân hệ
+  // CRUD hooks theo phân hệ. Mỗi hook nhận seed từ lớp services và tự gọi API
+  // khi biến môi trường VITE_API_BASE_URL được cấu hình.
   const overviewTasksCrud = useCrud<OverviewTask>(
     "vju_overview_tasks",
     OVERVIEW_TASKS,
+    {
+      load: async () => (await dashboardService.getOverviewTasks()).data ?? [],
+    },
   );
-  const coursesCrud = useCrud<CourseRow>("vju_courses", INITIAL_COURSES);
+  const coursesCrud = useCrud<CourseRow>("vju_courses", INITIAL_COURSES, {
+    load: async () => (await researchService.getCourses()).data ?? [],
+  });
   const publicationsCrud = useCrud<PublicationRecord>(
     "vju_publications",
     INITIAL_PUBLICATIONS,
-    makeWorkflowOptions<PublicationRecord>((r) => r.title, "publications"),
+    {
+      ...makeWorkflowOptions<PublicationRecord>((r) => r.title, "publications"),
+      load: async () => (await publicationService.getPublications()).data ?? [],
+    },
   );
   const masterCrud = useCrud<MasterThesisRecord>(
     "vju_master_theses",
     INITIAL_MASTER_THESES,
-    makeWorkflowOptions<MasterThesisRecord>((r) => r.thesisName, "master-guide"),
+    {
+      ...makeWorkflowOptions<MasterThesisRecord>(
+        (r) => r.thesisName,
+        "master-guide",
+      ),
+      load: async () => (await researchService.getMasterTheses()).data ?? [],
+    },
   );
   const bachelorCrud = useCrud<BachelorThesisRecord>(
     "vju_bachelor_theses",
     INITIAL_BACHELOR_THESES,
-    makeWorkflowOptions<BachelorThesisRecord>(
-      (r) => r.capstoneName,
-      "bachelor-guide",
-    ),
+    {
+      ...makeWorkflowOptions<BachelorThesisRecord>(
+        (r) => r.capstoneName,
+        "bachelor-guide",
+      ),
+      load: async () => (await researchService.getBachelorTheses()).data ?? [],
+    },
   );
   const studentResearchCrud = useCrud<StudentResearchRecord>(
     "vju_student_research",
     INITIAL_STUDENT_RESEARCH,
-    makeWorkflowOptions<StudentResearchRecord>(
-      (r) => r.topicName,
-      "student-research",
-    ),
+    {
+      ...makeWorkflowOptions<StudentResearchRecord>(
+        (r) => r.topicName,
+        "student-research",
+      ),
+      load: async () => (await researchService.getStudentResearch()).data ?? [],
+    },
   );
   const facultyTopicsCrud = useCrud<FacultyTopicRecord>(
     "vju_faculty_topics",
     INITIAL_FACULTY_TOPICS,
-    makeWorkflowOptions<FacultyTopicRecord>(
-      (r) => r.title,
-      "lecturer-topics",
-    ),
+    {
+      ...makeWorkflowOptions<FacultyTopicRecord>(
+        (r) => r.title,
+        "lecturer-topics",
+      ),
+      load: async () => (await researchService.getFacultyTopics()).data ?? [],
+    },
   );
   const phdCrud = useCrud<PhdCandidateRecord>(
     "vju_phd_candidates",
     INITIAL_PHD_CANDIDATES,
-    makeWorkflowOptions<PhdCandidateRecord>((r) => r.thesis, "phd"),
+    {
+      ...makeWorkflowOptions<PhdCandidateRecord>((r) => r.thesis, "phd"),
+      load: async () => (await researchService.getPhdCandidates()).data ?? [],
+    },
   );
   const facultyProfilesCrud = useCrud<FacultyProfileRecord>(
     "vju_faculty_profiles",
     INITIAL_FACULTY_PROFILES,
+    {
+      load: async () => (await dashboardService.getFacultyProfiles()).data ?? [],
+    },
   );
   const certificatesCrud = useCrud<CertificateRecord>(
     "vju_certificates",
     INITIAL_CERTIFICATES,
+    {
+      load: async () => (await publicationService.getCertificates()).data ?? [],
+    },
   );
-  const accountsCrud = useCrud<AccountRecord>("vju_accounts", INITIAL_ACCOUNTS);
+  const accountsCrud = useCrud<AccountRecord>(
+    "vju_accounts",
+    INITIAL_ACCOUNTS,
+    {
+      load: async () => (await dashboardService.getAccounts()).data ?? [],
+    },
+  );
   const conferencesCrud = useCrud<ConferenceRecord>(
     "vju_conferences",
     INITIAL_CONFERENCES,
-    makeWorkflowOptions<ConferenceRecord>((r) => r.conference, "conference"),
+    {
+      load: async () => (await workshopService.getWorkshops()).data ?? [],
+    },
   );
 
   const dashboardStats = useMemo(

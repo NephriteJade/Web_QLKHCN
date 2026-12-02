@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { OverviewCharts } from "@src/components/common/OverviewCharts";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { DashboardStats, OverviewTask } from "@src/types";
 import { trData } from "@src/utils/i18n";
 

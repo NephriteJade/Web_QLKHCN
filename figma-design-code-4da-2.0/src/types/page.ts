@@ -1,12 +1,9 @@
 import type { FormFieldSchema, ModalTabDef } from "@src/components/common/ModalForm";
+// Page-level view contracts shared by the dashboard shell and every screen.
 import type { Language, TranslationDictionary } from "@src/i18n/translations";
-import type {
-  ModulePermission,
-  NavItemKey,
-  PermissionModuleKey,
-  User,
-  WorkflowFields,
-} from "@src/types";
+import type { User } from "./auth";
+import type { NavItemKey, WorkflowFields } from "./domain";
+import type { ModulePermission, PermissionModuleKey } from "./permission";
 
 export interface ActiveCrudModal {
   title: string;

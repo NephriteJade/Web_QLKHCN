@@ -2,7 +2,7 @@
 //
 // This starter ships without any tables, so the wiring is stubbed out. `getDb()`
 // returns a Drizzle client bound to the app's `schema`. Enable it when you add
-// your first table (see `drizzle/START_HERE.md`):
+// your first table:
 //
 //   1. Define tables in `drizzle/schema.ts`.
 //   2. Uncomment the lines below, run `pnpm db:generate`, then `pnpm db:migrate`

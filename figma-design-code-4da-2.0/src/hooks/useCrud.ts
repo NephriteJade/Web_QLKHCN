@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { isApiConfigured } from "@src/services/apiClient";
 
 export interface CrudRecord {
   stt: string;
@@ -14,6 +15,11 @@ export interface CrudOptions<T> {
   ) => Partial<T>;
   /** Called after a workflow-decorated save so the page can push a notification. */
   onWorkflowSubmit?: (record: T, mode: "create" | "update") => void;
+  /**
+   * Fetches records from the Backend. Only executed when `VITE_API_BASE_URL`
+   * is configured, so the demo build keeps working without a server.
+   */
+  load?: () => Promise<T[]>;
 }
 
 export function useCrud<T extends CrudRecord>(
@@ -23,6 +29,9 @@ export function useCrud<T extends CrudRecord>(
 ) {
   const [items, setItems] = useState<T[]>(() => {
     if (typeof window === "undefined") return initialData;
+    // When a Backend is configured it is the source of truth; ignore stale
+    // browser data so the API payload wins after the first request.
+    if (isApiConfigured) return initialData;
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
@@ -34,6 +43,28 @@ export function useCrud<T extends CrudRecord>(
     }
     return initialData;
   });
+
+  // Keep the latest loader in a ref so an inline function does not retrigger
+  // the request on every render.
+  const loadRef = useRef(options?.load);
+  loadRef.current = options?.load;
+
+  useEffect(() => {
+    if (!isApiConfigured) return;
+    let cancelled = false;
+    const load = loadRef.current;
+    if (!load) return;
+    void load()
+      .then((records) => {
+        if (!cancelled && Array.isArray(records)) setItems(records);
+      })
+      .catch(() => {
+        // Keep the bundled seed data when the Backend is unreachable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

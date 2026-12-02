@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { FacultyTopicRecord } from "@src/types";
 import { trData } from "@src/utils/i18n";
-import { stripAcademicTitle } from "@src/utils/permissions";
+import {
+  canEditOwnedRecord,
+  recordInvolvesUser,
+} from "@src/utils/permissions";
 
 interface LecturerTopicsPageProps extends SharedPageProps {
   crud: CrudHandle<FacultyTopicRecord>;
@@ -27,33 +30,24 @@ export function LecturerTopicsPage({
     null,
   );
 
+  const isRelatedToCurrentTeacher = (r: FacultyTopicRecord) =>
+    recordInvolvesUser(user, [r.leader, r.members]);
+
   const visibleLecturerTopics = useMemo<FacultyTopicRecord[]>(() => {
-    if (user.role !== "teacher") return crud.items;
-    const teacherName = stripAcademicTitle(user.fullName);
-    return crud.items.filter((r) => {
-      const involvedNames = [r.leader, r.title, r.members, r.unit]
-        .filter(Boolean)
-        .map((n) => stripAcademicTitle(n));
-      const involved = involvedNames.some(
-        (n) => n.toLowerCase() === teacherName.toLowerCase(),
-      );
-      const memberList = (r.members || "")
-        .split(",")
-        .map((m) => stripAcademicTitle(m))
-        .filter(Boolean);
-      const isMember = memberList.some(
-        (m) => m.toLowerCase() === teacherName.toLowerCase(),
-      );
-      return involved || isMember;
-    });
+    if (user.role === "admin") return crud.items;
+    if (user.role === "teacher") {
+      return crud.items.filter((r) => isRelatedToCurrentTeacher(r));
+    }
+    return [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [crud.items, user]);
 
-  const canEditLecturerTopic = (r: FacultyTopicRecord) => {
-    if (user.role === "admin") return true;
-    if (user.role !== "teacher") return false;
-    const approvalStatus = (r as any).approvalStatus as string | undefined;
-    return approvalStatus !== "approved";
-  };
+  const canEditLecturerTopic = (r: FacultyTopicRecord) =>
+    canEditOwnedRecord(
+      user.role,
+      isRelatedToCurrentTeacher(r),
+      r.approvalStatus,
+    );
 
   return (
     <TableList<FacultyTopicRecord>
@@ -185,6 +179,7 @@ export function LecturerTopicsPage({
             membersCount: 3,
             evaluation: "Chưa xếp loại - Đang thực hiện",
             topicType: "Đề tài nghiên cứu cấp cơ sở",
+            ...(user.role === "teacher" ? { leader: user.fullName } : {}),
           },
           fields: [
             { name: "code", label: t.lecturerTopics.colCode, tab: "t1", required: true, placeholder: "VJU-NH-2025-03" },

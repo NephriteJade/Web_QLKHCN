@@ -5,15 +5,9 @@ interface LayoutProps {
 }
 
 /**
- * Clean Agent-Native app shell: a single full-height canvas with no chat or
- * agent UI mounted by default. The app already satisfies the Agent-Native
- * contract (data in SQL, actions as the source of truth, application state for
- * navigation, real-time sync) — the agent rail and chat are opt-in surfaces.
- *
- * To add the persistent agent rail when the user asks for it, wrap {children}
- * in `AgentSidebar` from "@agent-native/core/client/agent-chat"
- * (position="right", a stable storageKey, browserTabId={TAB_ID} from
- * "@src/utils/tab-id").
+ * App shell: a single full-height canvas that hosts the authenticated
+ * application. Business screens are rendered by `DashboardPage`; this layout
+ * only provides the header-action context and scrolling region.
  */
 export function Layout({ children }: LayoutProps) {
   return (

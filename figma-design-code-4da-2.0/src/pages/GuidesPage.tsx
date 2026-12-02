@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type {
   BachelorThesisRecord,
   MasterThesisRecord,
   PhdCandidateRecord,
 } from "@src/types";
 import { trData } from "@src/utils/i18n";
+import {
+  canEditOwnedRecord,
+  recordInvolvesUser,
+} from "@src/utils/permissions";
 
 export function MasterGuidePage({
   user,
@@ -31,11 +35,30 @@ export function MasterGuidePage({
     return t.statuses.defended;
   };
 
+  const isRelatedToCurrentTeacher = (m: MasterThesisRecord) =>
+    recordInvolvesUser(user, [m.supervisor, m.coSupervisor]);
+
+  const visibleMasterTheses = useMemo<MasterThesisRecord[]>(() => {
+    if (user.role === "admin") return crud.items;
+    if (user.role === "teacher") {
+      return crud.items.filter((m) => isRelatedToCurrentTeacher(m));
+    }
+    return [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crud.items, user]);
+
+  const canEditMaster = (m: MasterThesisRecord) =>
+    canEditOwnedRecord(
+      user.role,
+      isRelatedToCurrentTeacher(m),
+      m.approvalStatus,
+    );
+
   return (
     <TableList<MasterThesisRecord>
       breadcrumbLabel={t.nav.masterGuide}
       title={t.masterGuide.listTitle}
-      data={crud.items}
+      data={visibleMasterTheses}
       searchQuery={search}
       onSearchChange={setSearch}
       searchPlaceholder={t.masterGuide.searchPlaceholder}
@@ -57,7 +80,7 @@ export function MasterGuidePage({
         predicate: (m, f) => m.status === f,
       }}
       canCreate={perm("master-guide").create}
-      canEdit={perm("master-guide").edit}
+      canEdit={canEditMaster}
       canDelete={perm("master-guide").delete}
       selectedItem={selectedMaster}
       onSelectItem={setSelectedMaster}
@@ -164,6 +187,7 @@ export function MasterGuidePage({
             degree: "Thạc sĩ",
             status: "doing",
             language: "Tiếng Anh",
+            ...(user.role === "teacher" ? { supervisor: user.fullName } : {}),
           },
           fields: [
             { name: "studentCode", label: t.masterGuide.colStudentCode, tab: "t1", placeholder: "HV23001" },
@@ -326,11 +350,36 @@ export function BachelorGuidePage({
   const getBachelorStatusText = (status: BachelorThesisRecord["status"]) =>
     status === "doing" ? t.statuses.doing : t.statuses.defended;
 
+  const isOwnBachelor = (b: BachelorThesisRecord) =>
+    recordInvolvesUser(user, [b.studentName]);
+
+  const isSupervisedBachelor = (b: BachelorThesisRecord) =>
+    recordInvolvesUser(user, [b.supervisor]);
+
+  const canEditBachelor = (b: BachelorThesisRecord) =>
+    canEditOwnedRecord(
+      user.role,
+      user.role === "student" ? isOwnBachelor(b) : isSupervisedBachelor(b),
+      b.approvalStatus,
+    );
+
+  const visibleBachelorTheses = useMemo<BachelorThesisRecord[]>(() => {
+    if (user.role === "admin") return crud.items;
+    if (user.role === "student") {
+      return crud.items.filter((b) => isOwnBachelor(b));
+    }
+    if (user.role === "teacher") {
+      return crud.items.filter((b) => isSupervisedBachelor(b));
+    }
+    return [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crud.items, user]);
+
   return (
     <TableList<BachelorThesisRecord>
       breadcrumbLabel={t.nav.bachelorGuide}
       title={t.bachelorGuide.listTitle}
-      data={crud.items}
+      data={visibleBachelorTheses}
       searchQuery={search}
       onSearchChange={setSearch}
       searchPlaceholder={t.bachelorGuide.searchPlaceholder}
@@ -351,7 +400,7 @@ export function BachelorGuidePage({
         predicate: (b, f) => b.status === f,
       }}
       canCreate={perm("bachelor-guide").create}
-      canEdit={perm("bachelor-guide").edit}
+      canEdit={canEditBachelor}
       canDelete={perm("bachelor-guide").delete}
       selectedItem={selectedBachelor}
       onSelectItem={setSelectedBachelor}
@@ -450,6 +499,7 @@ export function BachelorGuidePage({
             status: "doing",
             progressPercent: 25,
             language: "Tiếng Việt",
+            ...(user.role === "teacher" ? { supervisor: user.fullName } : {}),
           },
           fields: [
             { name: "studentCode", label: t.bachelorGuide.colStudentCode, tab: "t1", placeholder: "21020001" },
@@ -599,11 +649,26 @@ export function PhdPage({
   const getPhdStatusText = (status: PhdCandidateRecord["status"]) =>
     status === "doing" ? t.statuses.researching : t.statuses.pending_defense;
 
+  const isSupervisedPhd = (p: PhdCandidateRecord) =>
+    recordInvolvesUser(user, [p.supervisor]);
+
+  const canEditPhd = (p: PhdCandidateRecord) =>
+    canEditOwnedRecord(user.role, isSupervisedPhd(p), p.approvalStatus);
+
+  const visiblePhdCandidates = useMemo<PhdCandidateRecord[]>(() => {
+    if (user.role === "admin") return crud.items;
+    if (user.role === "teacher") {
+      return crud.items.filter((p) => isSupervisedPhd(p));
+    }
+    return [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crud.items, user]);
+
   return (
     <TableList<PhdCandidateRecord>
       breadcrumbLabel={t.nav.phd}
       title={t.phd.listTitle}
-      data={crud.items}
+      data={visiblePhdCandidates}
       searchQuery={search}
       onSearchChange={setSearch}
       searchPlaceholder={t.phd.searchPlaceholder}
@@ -624,7 +689,7 @@ export function PhdPage({
         predicate: (p, f) => p.status === f,
       }}
       canCreate={perm("phd").create}
-      canEdit={perm("phd").edit}
+      canEdit={canEditPhd}
       canDelete={perm("phd").delete}
       selectedItem={selectedPhd}
       onSelectItem={setSelectedPhd}
@@ -715,6 +780,7 @@ export function PhdPage({
             status: "doing",
             degree: "Tiến sĩ",
             institution: "Trường Đại học Việt Nhật",
+            ...(user.role === "teacher" ? { supervisor: user.fullName } : {}),
           },
           fields: [
             { name: "candidateName", label: t.phd.colCandidate, tab: "t1", required: true },

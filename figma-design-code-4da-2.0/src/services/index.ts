@@ -1,6 +1,7 @@
 export * from "./apiClient";
 export * from "./authService";
 export * from "./dashboardService";
+export * from "./localData";
 export * from "./notificationService";
 export * from "./permissionService";
 export * from "./publicationService";

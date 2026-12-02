@@ -16,6 +16,13 @@ import { formatLoginTime } from "@src/utils/date";
 const PASSWORD_STORAGE_KEY = "vju_user_passwords";
 const STORAGE_KEY = "vju_auth_user_session";
 
+/**
+ * Phiên bản session hiện tại. Session không có phiên bản này (ví dụ session
+ * admin được seed sẵn bởi bản cũ) sẽ bị coi là không hợp lệ và bị xoá khi
+ * khởi động, buộc người dùng phải đăng nhập lại.
+ */
+export const AUTH_SESSION_VERSION = 2;
+
 const VALID_ROLES: ReadonlySet<Role> = new Set(["admin", "student", "teacher"]);
 
 const readStoredPasswords = (): Record<string, string> => {
@@ -72,7 +79,8 @@ export function isValidAuthenticatedUser(candidate: unknown): candidate is User 
     VALID_ROLES.has(u.role as Role) &&
     typeof u.token === "string" &&
     u.token.trim().length > 0 &&
-    u.sessionVerified === true
+    u.sessionVerified === true &&
+    u.sessionVersion === AUTH_SESSION_VERSION
   );
 }
 
@@ -129,6 +137,7 @@ export class AuthService {
           : `vju_session_${Date.now()}`,
       sessionVerified: true,
       authenticatedAt: Date.now(),
+      sessionVersion: AUTH_SESSION_VERSION,
     };
   }
 
@@ -186,6 +195,7 @@ export class AuthService {
           token: `vju_session_${Date.now()}`,
           sessionVerified: true,
           authenticatedAt: Date.now(),
+          sessionVersion: AUTH_SESSION_VERSION,
           lastLogin: formatLoginTime(),
         };
         setStoredPassword(
@@ -226,6 +236,7 @@ export class AuthService {
       token: `vju_session_${Date.now()}`,
       sessionVerified: true,
       authenticatedAt: Date.now(),
+      sessionVersion: AUTH_SESSION_VERSION,
       lastLogin: formatLoginTime(),
     };
     this.setCurrentUser(authenticatedUser);
@@ -271,6 +282,7 @@ export class AuthService {
       token: `vju_google_token_${Date.now()}`,
       sessionVerified: true,
       authenticatedAt: Date.now(),
+      sessionVersion: AUTH_SESSION_VERSION,
     };
 
     this.setCurrentUser(googleUser);

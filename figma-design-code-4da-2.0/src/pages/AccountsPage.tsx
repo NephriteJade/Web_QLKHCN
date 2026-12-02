@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TableList } from "@src/components/common/TableList";
-import type { CrudHandle, SharedPageProps } from "@src/pages/types";
+import type { CrudHandle, SharedPageProps } from "@src/types";
 import type { AccountRecord } from "@src/types";
 import { trData } from "@src/utils/i18n";
 
@@ -32,6 +32,10 @@ export function AccountsPage({
   const activeAccounts = crud.items.filter((a) => a.status === "active").length;
   const lockedAccounts = crud.items.filter((a) => a.status === "locked").length;
 
+  const isOwnAccount = (acc: AccountRecord) =>
+    acc.code.toLowerCase() === (user.code || "").toLowerCase() ||
+    acc.email.toLowerCase() === (user.email || "").toLowerCase();
+
   return (
     <TableList<AccountRecord>
       breadcrumbLabel={t.nav.accounts}
@@ -56,13 +60,11 @@ export function AccountsPage({
         ],
         predicate: (acc, f) => acc.status === f,
       }}
-      canCreate={perm("accounts").create}
+      canCreate={user.role === "admin" && perm("accounts").create}
       canEdit={(acc) =>
-        perm("accounts").edit ||
-        acc.code.toLowerCase() === (user.code || "").toLowerCase() ||
-        acc.email.toLowerCase() === (user.email || "").toLowerCase()
+        (user.role === "admin" && perm("accounts").edit) || isOwnAccount(acc)
       }
-      canDelete={perm("accounts").delete}
+      canDelete={user.role === "admin" && perm("accounts").delete}
       extraRowActions={
         user.role === "admin"
           ? (acc) => (

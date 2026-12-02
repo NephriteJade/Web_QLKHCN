@@ -6,6 +6,7 @@ import "@src/styles/login.css";
 
 import { LOGIN_LOGO, LOGIN_SCENE } from "@src/assets/images";
 import { AuthGuard } from "@src/components/auth/AuthGuard";
+import { useAuth } from "@src/hooks/useAuth";
 import { authService } from "@src/services/authService";
 import type { Role, User } from "@src/types";
 import { DashboardPage } from "@src/pages/DashboardPage";
@@ -916,8 +917,8 @@ export function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Mặc định luôn khởi tạo ở trạng thái chưa đăng nhập (currentUser = null)
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  // Trạng thái đăng nhập dùng chung toàn cục (AuthProvider).
+  const { currentUser, setCurrentUser } = useAuth();
   const [step, setStep] = useState<Step>("roles");
   const [role, setRole] = useState<Role>("admin");
 
