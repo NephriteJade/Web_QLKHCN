@@ -9,19 +9,23 @@ Giao diện người dùng của **Hệ thống Quản lý Khoa học và Công 
 - **Tên hệ thống:** Hệ thống Quản lý Khoa học và Công nghệ - VJU QLKHCN (`QLKHCN`).
 - **Mục đích:** Cung cấp giao diện người dùng cho hệ thống quản lý nghiên cứu / học tập / khoa học công nghệ của Trường Đại học Việt Nam (VJU).
 - **Tech stack chính:** React Router v8 (framework mode) + Nitro/H3 + Drizzle (PostgreSQL); React 19; TypeScript; TanStack Query 5; Tailwind CSS.
-- **Cách chạy / kiểm tra** (từ `package.json` của app):
-  - `pnpm install` — cài đặt.
-  - `pnpm dev` — chạy môi trường phát triển (`http://localhost:8080`).
-  - `pnpm typecheck` — kiểm tra kiểu tĩnh.
-  - `pnpm test` — chạy bộ kiểm thử.
-  - `pnpm build` — đóng gói bản build production.
 
-## 2. Cấu trúc thư mục tổng thể của dự án
+## 2. Hướng dẫn cài đặt và chạy dự án local
+
+```bash
+pnpm install
+pnpm dev          # chạy môi trường phát triển tại http://localhost:8080
+pnpm typecheck    # kiểm tra kiểu tĩnh
+pnpm test         # chạy bộ kiểm thử
+pnpm build        # đóng gói bản build production
+```
+
+## 3. Cấu trúc thư mục tổng thể của dự án
 
 ```text
 figma-design-code-4da/
 ├── actions/                        # Agent actions dùng chung cho UI + agent
-├── app/                            # ⭐ TOÀN BỘ FRONTEND (React Router v8 + React 19 + TS)
+├── app/                            # ⭐ TOÀN BỘ FRONTEND
 ├── data/                           # (runtime local)
 ├── docs/                           # api/, archi/, decisions/
 ├── drizzle/                        # schema, migrations, ...
@@ -33,19 +37,19 @@ figma-design-code-4da/
 
 ### Giải thích ngắn vai trò từng thư mục
 
-- `actions/`: các thao tác (action) dùng cho agent AI (CRUD module, overview stats, navigate, ...).
+- `actions/`: các thao tác (action) dùng cho agent AI.
 - `app/`: toàn bộ frontend.
 - `data/`: dữ liệu runtime cục bộ.
-- `docs/`: tài liệu kỹ thuật (API, kiến trúc, quyết định).
+- `docs/`: tài liệu kỹ thuật.
 - `drizzle/`: schema + migration CSDL.
 - `public/`: tài nguyên tĩnh.
 - `scripts/`: script hỗ trợ migration.
-- `server/`: backend thật (security, services, routes API, storage, db, plugins, bootstrap).
+- `server/`: backend thật.
 - `tests/`: kiểm thử tự động.
 
-## 3. Cấu trúc chi tiết Frontend bên trong `app/`
+## 4. Cấu trúc chi tiết Frontend bên trong `app/`
 
-### 3.1 `app/` — React Router v8 (React 19 + TypeScript)
+### 4.1 `app/` — React Router v8 (React 19 + TypeScript)
 
 ```text
 app/
@@ -79,7 +83,7 @@ app/
 
 ### Mô tả ngắn chức năng từng nhóm trong `app/`
 
-- **`app/api/`**: lớp client gọi REST API phía Frontend theo từng domain.
+- **`app/api/`**: lớp client gọi API phía Frontend theo từng domain.
 - **`app/components/`**: UI theo domain (`dashboard`, `layout`, `login`, `academic`, `accounts`, `shared`, `ui`).
 - **`app/forms/`**: cấu hình biểu mẫu + schema + quy tắc required/optional.
 - **`app/hooks/`**: custom hook quản lý state/tương tác (session, CRUD module, notifications, overview stats, navigation).
@@ -90,14 +94,14 @@ app/
 - **`app/styles/`**: style theo lớp (`base`, `layouts`, `pages`).
 - **`app/types/`**: kiểu dữ liệu TypeScript cho client.
 
-## 4. Backend / Kiến thức khác
+## 5. Backend / Kiến thức khác
 
 - `server/`: backend thật (security, services, routes API `api/v1`, storage, db, plugins, bootstrap).
 - `actions/`: agent actions.
 - `drizzle/`: schema + migration CSDL.
-- `tests/`: kiểm thử.
+- `tests/`: kiểm thử tự động.
 
-## 5. Chạy & kiểm tra
+## 6. Chạy & kiểm tra
 
 ```bash
 pnpm install
@@ -107,14 +111,14 @@ pnpm test
 pnpm build
 ```
 
-## 6. Gates chất lượng (architecture gates)
+## 7. Gates chất lượng (architecture gates)
 
 - Mỗi file ≤ 400 dòng (app/ + server/).
 - Zero mock data / localStorage CRUD.
 - Zero hardcoded hex / off-palette Tailwind trong UI.
 - i18n + form metadata tests.
 
-## 7. Ghi chú
+## 8. Ghi chú
 
 - Routing nằm ở `app/routes/_index.tsx` + `app/routes.ts` (flatRoutes).
 - Styles được tổ chức thành 3 lớp: `base`, `layouts`, `pages`.
