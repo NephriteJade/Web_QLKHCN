@@ -9,7 +9,7 @@ Giao diện người dùng của **Hệ thống Quản lý KH&CN - Trường Đ�
 ```text
 figma-design-code-4da/
 ├── actions/                        # Agent actions dùng chung cho UI + agent
-├── app/                            # ⭐ TOÀN BỘ FRONTEND
+├── app/                            # ⭐ TOÀN BỘ FRONTEND (React Router v8 + React 19 + TS)
 ├── data/                           # (runtime local)
 ├── docs/                           # api/, archi/, decisions/
 ├── drizzle/                        # schema, migrations, ...
@@ -19,11 +19,13 @@ figma-design-code-4da/
 └── tests/
 ```
 
-## Phân cấp vai trò trong FE
+### Phân cấp vai trò trong FE (`app/`)
 
-- `app/api/` — client gọi API.
-- `app/components/` — UI theo domain (`dashboard`, `layout`, `login`, `academic`, `accounts`, `shared`, `ui`).
-- `app/forms/`, `app/hooks/`, `app/i18n/`, `app/styles/`, `app/types/`...
+- `app/api/` — client gọi API theo domain (accounts, attachments, auth, modules, notifications, statistics).
+- `app/components/` — UI theo domain:
+  - `dashboard/` (kèm `modals/` cho các modal).
+  - `layout/`, `login/`, `academic/`, `accounts/`, `shared/` (kèm `table/` + `modals/`), `ui/`.
+- `app/forms/`, `app/hooks/`, `app/i18n/`, `app/lib/`, `app/providers/`, `app/routes/`, `app/styles/`, `app/types/`, `app/config/`, `app/design-system.ts`, `app/root.tsx`, `app/routes.ts`, `app/entry.*`, `app/global.css`, `app/vite-env.d.ts`.
 
 ## Chạy & kiểm tra
 
