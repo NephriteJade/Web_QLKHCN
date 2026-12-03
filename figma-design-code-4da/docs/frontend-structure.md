@@ -1,8 +1,6 @@
 # VJU Club Frontend — Cấu trúc Thư mục FE
 
-Giao diện người dùng của Hệ thống Quản lý CLB Sinh viên Trường Đại học Việt Nhật (`QLKHCN` / VJU), xây dựng trên **React Router v8 (framework mode) + Nitro/H3 + Drizzle (PostgreSQL)** với **React 19 + TypeScript**.
-
-> Ghi chú: bản hướng dẫn tương đương của `club-basic-vju-frontend` dùng Next.js 16; app hiện tại của bạn dùng React Router v8 — đây là bản README cấu trúc FE của repo này.
+Giao diện người dùng của Hệ thống Quản lý CLB Sinh viên Trường Đại học Việt Nhật (`QLKHCN` / VJU), xây dựng trên **React Router v8 (framework mode) + Nitro/H3 + Drizzle (PostgreSQL)** với **React 19 + TypeScript**, TanStack Query 5 và Tailwind CSS. Ứng dụng không dùng dữ liệu giả lập — *zero mock data*, dữ liệu thật từ database.
 
 ## Kiến trúc Thư mục
 
@@ -44,25 +42,20 @@ figma-design-code-4da/
 └── ...các file cấu hình (package.json, vite, tsconfig, ...)
 ```
 
-## Phân cấp vai trò trong FE
-
-- `app/api/` — client gọi REST API, tự gắn `X-XSRF-TOKEN` + thử lại khi CSRF hết hạn; trả về RFC 7807.
-- `app/components/` — UI theo domain; `shared/{table,modals}` là lớp dùng chung cho table & modal.
-- `app/forms/` — schema biểu mẫu + `form-field-meta` (required/optional rules).
-- `app/hooks/` — TanStack Query hooks, session, notifications, overview stats, navigation state.
-- `app/styles/` — các lớp: `base` (tokens/global), `layouts` (portal-*), `pages` (login*, dashboard).
-- `app/i18n/` — từ điển đa ngôn ngữ VI/EN/JA.
-- `server/` — backend thật: security (RBAC, CSRF, session, crypto), services, API routes, storage, DB, seed.
-
-## Chạy & kiểm tra
+## Chạy Môi trường Phát triển
 
 ```bash
 pnpm install
-pnpm dev          # dev server
-pnpm typecheck    # agent-native typecheck
-pnpm test         # vitest --run
-pnpm build        # agent-native build
+pnpm dev          # dev server chạy tại http://localhost:8080
 ```
+
+## Các Lệnh Kiểm định Chất lượng
+
+| Lệnh | Ý nghĩa |
+|---|---|
+| `pnpm typecheck` | Kiểm tra kiểu tĩnh TypeScript (`agent-native typecheck`) |
+| `pnpm test` | Chạy `37` bài kiểm thử (architecture gates, i18n, api contract, backend integration) |
+| `pnpm build` | Đóng gói bản dựng Production (`agent-native build`) |
 
 ## Gates chất lượng (architecture gates)
 
