@@ -1,61 +1,39 @@
-# VJU Club Frontend — Cấu trúc Thư mục FE
+﻿# Hệ thống Quản lý KH&CN - Trường Đại học Việt Nhật (QLKHCN) — Cấu trúc Thư mục Frontend
 
-Giao diện người dùng của Hệ thống Quản lý CLB Sinh viên Trường Đại học Việt Nhật (`QLKHCN` / VJU), xây dựng trên **React Router v8 (framework mode) + Nitro/H3 + Drizzle (PostgreSQL)** với **React 19 + TypeScript**, TanStack Query 5 và Tailwind CSS. Ứng dụng không dùng dữ liệu giả lập — *zero mock data*, dữ liệu thật từ database.
+Giao diện người dùng của **Hệ thống Quản lý KH&CN - Trường Đại học Việt Nhật** (`QLKHCN`), là hệ thống quản lý nghiên cứu / học tập thuộc **Trường Đại học Việt Nhật** (VJU).
+
+Ứng dụng được xây dựng trên **React Router v8 (framework mode) + Nitro/H3 + Drizzle (PostgreSQL)** với **React 19 + TypeScript**, TanStack Query 5 và Tailwind CSS. Ứng dụng không dùng dữ liệu giả lập — *zero mock data*, dữ liệu thật từ database.
 
 ## Kiến trúc Thư mục
 
 ```text
 figma-design-code-4da/
-├── app/                        # ⭐ Frontend (React Router v8 + React 19 + TS)
-│   ├── api/                    # Client API theo domain: accounts, attachments, auth, modules, notifications, statistics
-│   ├── components/             # UI theo domain
-│   │   ├── dashboard/         # DashboardPage, OverviewStatsPanel, dashboard-icons
-│   │   │   └── modals/        # ChangePassword, LogoutConfirm, NotificationDetail, PermissionMatrix, Profile, Supplement
-│   │   ├── layout/            # Layout, PortalHeader, PortalSidebar, SceneBackdrop
-│   │   ├── login/             # LoginPage, LoginBackdrop, CredentialsStep, RecoverySteps, login-*
-│   │   ├── academic/          # AcademicModuleView
-│   │   ├── accounts/          # AccountsModuleView
-│   │   ├── shared/            # shared/table (TableList, TablePagination, TableDetailCard, TableExportMenu)
-│   │   │                      #   + shared/modals (ModalForm, DeleteConfirm, AttachmentPreviewModal)
-│   │   └── ui/                 # primitive re-export từ @agent-native/toolkit
-│   ├── config/                 # navigation.ts
-│   ├── design-system.ts       # design system seam
-│   ├── entry.client.tsx / entry.server.tsx
-│   ├── forms/                  # module form configs & schemas (module-registry, module-schema.types, form-field-meta)
-│   ├── global.css              # base styles (@source ...)
-│   ├── hooks/                  # useSession, useModuleCrud, useNotifications, useOverviewStats, useNavigationState
-│   ├── i18n/                   # VI/EN/JA translations & types
-│   ├── lib/                    # api client, errors, attachment, chat-home-thread, ...
-│   ├── providers/              # I18nContext
-│   ├── root.tsx                # React root + global stylesheet
-│   ├── routes.ts               # flatRoutes config
-│   ├── routes/                 # _index.tsx
-│   ├── styles/                 # base/ (global.css, tokens.css), layouts/ (portal-*.css), pages/ (login*.css, dashboard.css)
-│   ├── types/                  # auth/module/notification/permission types
-│   └── vite-env.d.ts
-├── actions/                    # Agent actions (module CRUD, overview stats, hello, navigate, ...)
-├── server/                     # Backend thật (security, services, routes api/v1, storage, db, plugins, bootstrap, ...)
-├── tests/                      # Architecture / i18n / api / backend integration tests
-├── drizzle/                    # Drizzle schema + migrations
-├── docs/                       # API, architecture, decisions docs
-├── scripts/                    # migration scripts
-└── ...các file cấu hình (package.json, vite, tsconfig, ...)
+├── actions/                        # Agent actions dùng chung cho UI + agent
+├── app/                            # ⭐ TOÀN BỘ FRONTEND
+├── data/                           # (runtime local)
+├── docs/                           # api/, archi/, decisions/
+├── drizzle/                        # schema, migrations, ...
+├── public/                         # icons, manifest, favicon...
+├── scripts/                        # migrate scripts
+├── server/                         # security, services, routes api/v1, storage, db, ...
+└── tests/
 ```
 
-## Chạy Môi trường Phát triển
+## Phân cấp vai trò trong FE
+
+- `app/api/` — client gọi API.
+- `app/components/` — UI theo domain (`dashboard`, `layout`, `login`, `academic`, `accounts`, `shared`, `ui`).
+- `app/forms/`, `app/hooks/`, `app/i18n/`, `app/styles/`, `app/types/`...
+
+## Chạy & kiểm tra
 
 ```bash
 pnpm install
-pnpm dev          # dev server chạy tại http://localhost:8080
+pnpm dev          # http://localhost:8080
+pnpm typecheck
+pnpm test
+pnpm build
 ```
-
-## Các Lệnh Kiểm định Chất lượng
-
-| Lệnh | Ý nghĩa |
-|---|---|
-| `pnpm typecheck` | Kiểm tra kiểu tĩnh TypeScript (`agent-native typecheck`) |
-| `pnpm test` | Chạy `37` bài kiểm thử (architecture gates, i18n, api contract, backend integration) |
-| `pnpm build` | Đóng gói bản dựng Production (`agent-native build`) |
 
 ## Gates chất lượng (architecture gates)
 
