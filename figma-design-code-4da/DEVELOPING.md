@@ -261,7 +261,7 @@ See the `extensions` skill in `.agents/skills/extensions/SKILL.md` for full impl
 
 This starter ships as a blank Agent-Native app canvas — that describes its
 initial state, not necessarily its current one. Before assuming no UI or
-brand exists, check `app/routes/_index.tsx` and `app/global.css`: if they
+brand exists, check `app/routes/_index.tsx` and `app/styles/base/global.css`: if they
 already contain real content, that content is the current product and its
 established brand. Build additively, preserve existing tokens/routes/palette,
 and do not re-derive a new visual direction or overwrite shipped UI unless

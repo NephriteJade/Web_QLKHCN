@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import "@/styles/dashboard.css";
+import "@/styles/pages/dashboard.css";
 import type { AcademicModuleKey } from "@/api/modules.api";
 import { getSidebarItems, PortalSidebar } from "@/components/layout/PortalSidebar";
 import { PortalHeader } from "@/components/layout/PortalHeader";
 import { SceneBackdrop } from "@/components/layout/SceneBackdrop";
-import { AcademicModuleView } from "@/components/modules/AcademicModuleView";
-import { AccountsModuleView } from "@/components/modules/AccountsModuleView";
-import { DeleteConfirm } from "@/components/shared/DeleteConfirm";
-import { ModalForm } from "@/components/shared/ModalForm";
+import { AcademicModuleView } from "@/components/academic/AcademicModuleView";
+import { AccountsModuleView } from "@/components/accounts/AccountsModuleView";
+import { DeleteConfirm } from "@/components/shared/modals/DeleteConfirm";
+import { ModalForm } from "@/components/shared/modals/ModalForm";
 import type { NavItemKey } from "@/config/navigation";
 import type { CrudModalConfig } from "@/forms/module-schema.types";
 import { useAccountsModule } from "@/hooks/useModuleCrud";
@@ -17,12 +17,12 @@ import { useSession } from "@/hooks/useSession";
 import { useI18n } from "@/providers/I18nContext";
 import { errorMessage } from "@/lib/errors";
 import type { AccountRecord, NotificationItem, User } from "@/types";
-import { ChangePasswordModal } from "./ChangePasswordModal";
-import { LogoutConfirmModal } from "./LogoutConfirmModal";
-import { NotificationDetailModal } from "./NotificationDetailModal";
-import { PermissionMatrixModal } from "./PermissionMatrixModal";
-import { ProfileModal } from "./ProfileModal";
-import { SupplementModal } from "./SupplementModal";
+import { ChangePasswordModal } from "./modals/ChangePasswordModal";
+import { LogoutConfirmModal } from "./modals/LogoutConfirmModal";
+import { NotificationDetailModal } from "./modals/NotificationDetailModal";
+import { PermissionMatrixModal } from "./modals/PermissionMatrixModal";
+import { ProfileModal } from "./modals/ProfileModal";
+import { SupplementModal } from "./modals/SupplementModal";
 
 export type { NavItemKey };
 

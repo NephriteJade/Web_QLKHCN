@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AcademicModuleKey } from "@/api/modules.api";
-import { TableList } from "@/components/shared/TableList";
+import { TableList } from "@/components/shared/table/TableList";
 import { ACADEMIC_MODULE_REGISTRY } from "@/forms/module-registry";
 import type { CrudModalConfig } from "@/forms/module-schema.types";
 import { useAcademicModule } from "@/hooks/useModuleCrud";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TableList } from "@/components/shared/TableList";
+import { TableList } from "@/components/shared/table/TableList";
 import type { CrudModalConfig } from "@/forms/module-schema.types";
 import { useAccountsModule } from "@/hooks/useModuleCrud";
 import { trData, type Language, type TranslationDictionary } from "@/i18n/translations";

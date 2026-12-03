@@ -1,6 +1,6 @@
 import { trData, type Language, type TranslationDictionary } from "@/i18n/translations";
 import type { User } from "@/types";
-import { BlackUserAvatar } from "./dashboard-icons";
+import { BlackUserAvatar } from "../dashboard-icons";
 
 interface ProfileModalProps {
   isOpen: boolean;

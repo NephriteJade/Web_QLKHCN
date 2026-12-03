@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { FormFieldSchema, ModalTabDef } from "@/components/shared/ModalForm";
-import type { DetailField, FilterConfig, TableColumn } from "@/components/shared/TableList";
+import type { FormFieldSchema, ModalTabDef } from "@/components/shared/modals/ModalForm";
+import type { DetailField, FilterConfig, TableColumn } from "@/components/shared/table/TableList";
 import type { Language, TranslationDictionary } from "@/i18n/translations";
 import type { OverviewStatistics, User } from "@/types";
 

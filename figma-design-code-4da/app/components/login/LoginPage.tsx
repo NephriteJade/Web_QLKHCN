@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "@/styles/login.css";
+import "@/styles/pages/login.css";
 import { authApi } from "@/api/auth.api";
 import { DashboardPage } from "@/components/dashboard/DashboardPage";
 import { useSession } from "@/hooks/useSession";

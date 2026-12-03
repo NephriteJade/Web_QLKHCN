@@ -4,7 +4,7 @@ import { EditPencilIcon } from "@/components/dashboard/dashboard-icons";
 import type { Language, TranslationDictionary } from "@/i18n/translations";
 import { formatUploadTime } from "@/lib/attachment";
 import type { AttachmentMeta } from "@/types";
-import { AttachmentPreviewModal } from "./AttachmentPreviewModal";
+import { AttachmentPreviewModal } from "../modals/AttachmentPreviewModal";
 import { TableDetailCard, type DetailField } from "./TableDetailCard";
 import { TableExportMenu } from "./TableExportMenu";
 import { TablePagination } from "./TablePagination";

@@ -35,5 +35,5 @@ flowchart TB
 
 1. **Zero Mock Data trong UI:** Toàn bộ 12 phân hệ nghiệp vụ, thông báo, xác thực, đổi mật khẩu và phân quyền đọc/ghi trực tiếp qua REST `/api/v1/*` trên SQL (`drizzle/schema.ts`), không dùng `localStorage` để lưu dữ liệu nghiệp vụ.
 2. **Giới hạn kích thước module (`≤ 400` dòng/tệp):** Kiểm định tự động bằng `tests/architecture-gates.test.ts`.
-3. **Token màu chuẩn hoá & Form Metadata:** Không viết mã màu hex cứng trong `app/components/` hay `app/forms/`; sử dụng `app/styles/tokens.css` và `app/forms/form-field-meta.ts`.
+3. **Token màu chuẩn hoá & Form Metadata:** Không viết mã màu hex cứng trong `app/components/` hay `app/forms/`; sử dụng `app/styles/base/tokens.css` và `app/forms/form-field-meta.ts`.
 4. **Hợp đồng API tập trung (`ApiPaths` + OpenAPI 3.1 + RFC 7807):** Kiểm định tự động qua `tests/api-contract.test.ts`.

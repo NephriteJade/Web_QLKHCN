@@ -15,7 +15,7 @@ import { APP_NAME, APP_TITLE } from "@/lib/app-config";
 import { TAB_ID } from "@/lib/tab-id";
 import { I18nProvider } from "@/providers/I18nContext";
 
-import stylesheet from "./global.css?url";
+import stylesheet from "./styles/base/global.css?url";
 
 configureTracking({
   getDefaultProps: (_name, properties) => ({
