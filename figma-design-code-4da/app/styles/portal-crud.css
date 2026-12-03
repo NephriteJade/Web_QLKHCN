@@ -1,0 +1,239 @@
+/* ==========================================================================
+   CRUD Enhancements: Delete Action, Reset Button, Modal Form & Confirm
+   ========================================================================== */
+.table-action-icon--danger {
+  color: #dc2626;
+}
+
+.table-action-icon--danger:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.btn-reset-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.85);
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-reset-sample:hover {
+  border-color: #be123c;
+  color: #be123c;
+  background: #fff1f2;
+}
+
+.crud-modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+  border: 1px solid #f1f5f9;
+  animation: scaleIn 0.16s ease-out;
+}
+
+.crud-modal-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.crud-modal-header .course-modal-title {
+  text-align: center;
+  margin: 0;
+  padding: 0 32px;
+}
+
+.crud-modal-close {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.table-col-stt {
+  width: 68px;
+  text-align: center !important;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.btn-modal-nav {
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-modal-nav:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.crud-modal-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.crud-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.crud-form-row--full {
+  grid-column: 1 / -1;
+}
+
+.modal-form-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 13px;
+  font-family: inherit;
+  color: #0f172a;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.modal-form-textarea:focus {
+  border-color: #be123c;
+}
+
+.modal-upload-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-manual-name-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-attachment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.btn-remove-attachment {
+  background: #ffffff;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-remove-attachment:hover {
+  background: #fff1f2;
+}
+
+.modal-form-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.course-modal-card {
+  width: 500px !important;
+  max-width: 94vw !important;
+  height: 500px !important;
+  max-height: 88vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 20px 24px !important;
+}
+
+.course-modal-card .modal-tab-content {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 4px;
+}
+
+.course-modal-card .modal-footer-actions {
+  flex-shrink: 0;
+  margin-top: 14px !important;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+  justify-content: flex-end !important;
+}
+
+.perm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.perm-table th {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #475569;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.perm-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+
+.perm-table th:not(:first-child),
+.perm-table td:not(:first-child) {
+  text-align: center;
+  width: 64px;
+}
+

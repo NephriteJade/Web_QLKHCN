@@ -1,0 +1,260 @@
+/* ==========================================================================
+   4. Màn hình "Tổng quan khoa học công nghệ" (Figma Image 3)
+   ========================================================================== */
+.overview-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.kpi-stat-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.kpi-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-stat-number {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 4px 0 2px;
+}
+
+.kpi-stat-sub {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.overview-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.overview-chart-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 18px 20px;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.chart-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.chart-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.bars-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 160px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.chart-bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bars-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bar-col {
+  width: 14px;
+  border-radius: 3px 3px 0 0;
+  transition: opacity 0.15s;
+}
+
+.bar-col:hover {
+  opacity: 0.85;
+}
+
+.bar-col--red {
+  background-color: #be123c;
+}
+
+.bar-col--gray {
+  background-color: #94a3b8;
+}
+
+.bar-label {
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+/* Horizontal Progress Bars (Phân bố đề tài theo lĩnh vực) */
+.field-dist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field-dist-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-dist-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.field-dist-track {
+  height: 8px;
+  background: #f1f5f9;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.field-dist-bar {
+  height: 100%;
+  background-color: #7a1a2a;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+/* Status Badges */
+.badge-tag-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-tag-status--success {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.badge-tag-status--danger {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.badge-tag-status--warning {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.badge-tag-status--info {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* Toast Alert Floating */
+.floating-toast-alert {
+  position: fixed;
+  top: 68px;
+  right: 24px;
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  z-index: 300;
+  font-size: 13px;
+  font-weight: 600;
+  animation: toastSlide 0.2s ease-out;
+}
+
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .overview-kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .overview-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .figma-sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    box-shadow: 5px 0 25px rgba(0, 0, 0, 0.1);
+  }
+  .overview-kpi-row {
+    grid-template-columns: 1fr;
+  }
+  .record-fields-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

@@ -1,0 +1,93 @@
+/* Pagination & Bottom Actions */
+.table-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.pagination-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.page-per-select {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  color: #64748b;
+  cursor: pointer;
+  outline: 0;
+}
+
+.page-btn {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  color: #64748b;
+  transition: all 0.12s;
+}
+
+.page-btn:hover {
+  background: #f1f5f9;
+}
+
+.page-btn--active {
+  background: #fde8ea;
+  color: #7a1a2a;
+  font-weight: 700;
+}
+
+.bottom-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  justify-content: flex-end;
+}
+
+.btn-bottom-cancel {
+  height: 38px;
+  padding: 0 20px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-bottom-cancel:hover {
+  background: #f8fafc;
+}
+
+.btn-bottom-add {
+  height: 38px;
+  padding: 0 20px;
+  background: var(--vju-wine-btn);
+  border: 0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-bottom-add:hover {
+  background: var(--vju-wine-hover);
+}
+

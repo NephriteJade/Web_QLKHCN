@@ -1,0 +1,254 @@
+
+/* Ô nhập mã OTP */
+.otp-box:focus {
+  outline: none;
+  border-color: var(--login-navy);
+  box-shadow: 0 0 0 1px var(--login-navy);
+}
+
+.otp-box--error {
+  border-color: var(--login-red);
+}
+
+.otp-resend {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+  color: #555;
+}
+
+.otp-resend-btn {
+  border: 0;
+  background: none;
+  color: var(--login-navy);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0 3px;
+}
+
+.otp-resend-btn:disabled {
+  color: #999;
+  text-decoration: none;
+  cursor: default;
+}
+
+.otp-demo-badge {
+  margin: 10px 0 0;
+  padding: 7px 10px;
+  background: #fdf6f7;
+  border: 1px solid #f5e1e4;
+  border-radius: 10px;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  color: #475569;
+}
+
+.otp-demo-badge strong {
+  color: var(--login-red);
+  letter-spacing: 1px;
+}
+
+.otp-quick-fill-btn {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: #fde8ea;
+  color: #b80520;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Thẻ thông tin tài khoản mẫu phục vụ thử nghiệm */
+.demo-credentials-card {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #fdf6f7;
+  border: 1px solid #f5e1e4;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #475569;
+}
+
+.demo-credentials-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--login-navy);
+  font-weight: 700;
+}
+
+.demo-fill-btn {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: #fde8ea;
+  color: #b80520;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.demo-fill-btn:hover {
+  background: #fbd5da;
+}
+
+/* Màn hình sau khi đăng nhập thành công */
+.login-card--success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 30px 24px;
+  min-height: 363px;
+}
+
+.success-icon-wrap {
+  margin-bottom: 10px;
+}
+
+.success-title {
+  margin: 0 0 6px;
+  color: var(--login-navy);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 26px;
+}
+
+.success-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.success-badge--admin {
+  background: #ffcece;
+  color: #c53640;
+}
+
+.success-badge--student {
+  background: #a2ddff;
+  color: #004aad;
+}
+
+.success-badge--teacher {
+  background: #c1ff72;
+  color: #4ca626;
+}
+
+.success-details {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.success-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.success-detail-label {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.success-detail-value {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 42px;
+  margin-top: auto;
+  border: 0;
+  border-radius: 10px;
+  background: var(--login-navy);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.logout-button:hover {
+  opacity: 0.9;
+}
+
+/* Đường phân cách & nút đăng nhập Google */
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 5px 6px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+.google-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 10px);
+  height: 38px;
+  margin: 0 auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: all 0.15s ease;
+}
+
+.google-login-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.google-login-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+

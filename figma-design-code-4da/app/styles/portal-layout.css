@@ -1,0 +1,358 @@
+/* ==========================================================================
+   Dropdown Profile Card (Figma Screenshot 4 & 5)
+   ========================================================================== */
+.user-dropdown-card {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  width: 235px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid #f1f5f9;
+  padding: 14px;
+  z-index: 120;
+  animation: dropdown-fade 0.15s ease-out;
+}
+
+@keyframes dropdown-fade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-user-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.dropdown-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.dropdown-user-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.dropdown-user-email {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.dropdown-user-role {
+  font-size: 11px;
+  color: #be123c;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.dropdown-status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #16a34a;
+  font-weight: 500;
+  margin: 6px 0 10px;
+}
+
+.dropdown-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #16a34a;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: #f1f5f9;
+  margin: 6px 0;
+}
+
+.dropdown-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dropdown-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #334155;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s;
+}
+
+.dropdown-menu-item:hover {
+  background: #fdf2f3;
+  color: #be123c;
+}
+
+.dropdown-menu-item--logout {
+  color: #be123c;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Bố cục 2 cột: Sidebar trái & Main content
+   ========================================================================== */
+.figma-layout-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  overflow: visible;
+}
+
+/* Sidebar Menu (13 Mục chuẩn Figma) */
+.figma-sidebar {
+  width: 264px;
+  height: 100%;
+  background: rgba(253, 232, 234, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-left: 0;
+  border-right: 1px solid rgba(246, 200, 205, 0.7);
+  display: flex;
+  flex-direction: column;
+  transition: width 220ms ease-in-out;
+  flex-shrink: 0;
+  z-index: 40;
+  padding: 8px 16px;
+  user-select: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-sizing: border-box;
+}
+
+.figma-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.figma-sidebar--collapsed {
+  width: 72px;
+  height: 100%;
+  left: 0;
+  background: #fde8ea;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-left: 0;
+  border-right: 0;
+  box-shadow: none;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+}
+
+.sidebar-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.figma-sidebar--collapsed .sidebar-nav-list {
+  align-items: center;
+}
+
+.sidebar-nav-item {
+  position: relative;
+  width: 100%;
+}
+
+.figma-sidebar--collapsed .sidebar-nav-item {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Nút sidebar ở chế độ mở rộng (card trắng bo góc) */
+.sidebar-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--vju-card-border);
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.figma-sidebar--collapsed .sidebar-nav-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-nav-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #475569;
+}
+
+.sidebar-nav-icon svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-nav-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  padding-right: 10px;
+  transition: opacity 180ms ease-in-out, max-width 220ms ease-in-out;
+  opacity: 1;
+  max-width: 210px;
+}
+
+.figma-sidebar--collapsed .sidebar-nav-text {
+  display: none;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  flex: 0;
+  opacity: 0;
+  max-width: 0;
+  pointer-events: none;
+}
+
+.sidebar-nav-btn:hover {
+  background: #fff8f8;
+  border-color: #f6c8cd;
+  color: #be123c;
+}
+
+.sidebar-nav-btn:hover .sidebar-nav-icon {
+  color: #be123c;
+}
+
+.sidebar-nav-btn--active {
+  background: #fff4f6;
+  border-color: #f2a6b0;
+  color: #be123c;
+  font-weight: 600;
+  box-shadow: 0 2px 5px rgba(190, 18, 60, 0.06);
+}
+
+.sidebar-nav-btn--active .sidebar-nav-icon {
+  color: #be123c;
+}
+
+/* Tooltip khi hover ở sidebar thu gọn */
+.sidebar-tooltip {
+  position: absolute;
+  left: calc(50% + 26px);
+  top: 50%;
+  transform: translateY(-50%) translateX(0);
+  background: #0f172a;
+  color: #ffffff;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.sidebar-tooltip::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent #0f172a transparent transparent;
+}
+
+.sidebar-nav-item:hover .sidebar-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(6px);
+}
+
+/* Trên màn hình nhỏ/hẹp: sidebar mở dạng overlay không làm co giật layout */
+@media (max-width: 900px) {
+  .figma-sidebar--expanded {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 4px 0 25px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Main Content Area: Chứa nội dung phủ lên nền vĩnh cửu */
+.figma-screen-content {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: transparent;
+}
+

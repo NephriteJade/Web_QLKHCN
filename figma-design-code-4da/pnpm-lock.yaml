@@ -149,6 +149,9 @@ importers:
       vite:
         specifier: 8.1.0
         version: 8.1.0(@types/node@24.13.3)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.1)
+      xlsx:
+        specifier: ^0.18.5
+        version: 0.18.5
       zod:
         specifier: ^4.4.3
         version: 4.6.5
@@ -10691,8 +10694,7 @@ snapshots:
   adaptivecards@1.2.3:
     optional: true
 
-  adler-32@1.3.1:
-    optional: true
+  adler-32@1.3.1: {}
 
   agent-base@6.0.2:
     dependencies:
@@ -10985,7 +10987,6 @@ snapshots:
     dependencies:
       adler-32: 1.3.1
       crc-32: 1.2.2
-    optional: true
 
   chai@6.2.2: {}
 
@@ -11059,8 +11060,7 @@ snapshots:
       '@codemirror/state': 6.7.1
       '@codemirror/view': 6.43.6
 
-  codepage@1.15.0:
-    optional: true
+  codepage@1.15.0: {}
 
   combined-stream@1.0.8:
     dependencies:
@@ -11596,8 +11596,7 @@ snapshots:
       fetch-blob: 3.2.0
     optional: true
 
-  frac@1.1.2:
-    optional: true
+  frac@1.1.2: {}
 
   fs-constants@1.0.0:
     optional: true
@@ -13487,7 +13486,6 @@ snapshots:
   ssf@0.11.2:
     dependencies:
       frac: 1.1.2
-    optional: true
 
   stack-utils@2.0.6:
     dependencies:
@@ -13983,11 +13981,9 @@ snapshots:
     dependencies:
       string-width: 8.3.0
 
-  wmf@1.0.2:
-    optional: true
+  wmf@1.0.2: {}
 
-  word@0.3.0:
-    optional: true
+  word@0.3.0: {}
 
   wrap-ansi@9.0.2:
     dependencies:
@@ -14013,7 +14009,6 @@ snapshots:
       ssf: 0.11.2
       wmf: 1.0.2
       word: 0.3.0
-    optional: true
 
   xml-naming@0.3.0: {}
 

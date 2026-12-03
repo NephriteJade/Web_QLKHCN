@@ -1,0 +1,333 @@
+/* ==========================================================================
+   Hình nền hoa sen & hoa đào Nhật Bản (PERSISTENT BACKDROP)
+   Hòa mịn trên một lớp nền duy nhất, không bị cắt mép trái/dưới hay lộ viền
+   ========================================================================== */
+.home-scene-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.home-scene-canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max(100vw, calc(100vh * 1025 / 576));
+  aspect-ratio: 1025 / 576;
+}
+
+.home-scene-inner {
+  position: absolute;
+  top: calc(-31 / 576 * 100%);
+  left: calc(-8 / 1025 * 100%);
+  width: calc(1040 / 1025 * 100%);
+  aspect-ratio: 1040 / 650;
+  background: transparent;
+}
+
+.scene-img {
+  position: absolute;
+  top: calc(var(--y) / 650 * 100%);
+  left: calc(var(--x) / 1040 * 100%);
+  width: calc(var(--w) / 1040 * 100%);
+  height: calc(var(--h) / 650 * 100%);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  image-rendering: -webkit-optimize-contrast;
+  filter: contrast(1.12) saturate(1.28) brightness(0.98);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.scene-ground { --x: 0; --y: 199; --w: 813; --h: 451; mix-blend-mode: multiply; }
+.scene-pond { --x: 8; --y: 165; --w: 388; --h: 451; mix-blend-mode: multiply; }
+.scene-fish { --x: 51; --y: 189; --w: 99; --h: 67; mix-blend-mode: multiply; transform-origin: center center; will-change: transform; }
+.scene-reeds { --x: 783; --y: 165; --w: 248; --h: 449; mix-blend-mode: multiply; }
+.scene-branch { --x: 693; --y: 30; --w: 347; --h: 232; mix-blend-mode: multiply; transform-origin: top right; will-change: transform; }
+.scene-hills { --x: 421; --y: 0; --w: 609; --h: 451; mix-blend-mode: multiply; }
+.scene-bloom { --x: 216; --y: 129; --w: 96; --h: 96; transform-origin: center center; will-change: transform; }
+.scene-stem { --x: 320; --y: 490; --w: 50; --h: 85; }
+
+/* Lớp nội dung người dùng tương tác */
+.figma-interactive-layer {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px 24px;
+}
+
+.home-canvas-view {
+  flex: 1;
+  min-height: calc(100vh - 90px);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Thẻ nội dung kính mờ bán trong suốt (Glassmorphism Data Panel)
+   Giúp xem dữ liệu sắc nét đồng thời giữ nhìn thấy hoa sen tinh tế bên dưới
+   ========================================================================== */
+.glass-data-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 10px 30px rgba(190, 18, 60, 0.04);
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  animation: panelFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  min-width: 0;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   2. Màn hình "Đổi mật khẩu" (Figma Screenshot 5 & 6)
+   ========================================================================== */
+.change-password-view {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: calc(100vh - 52px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 40px 20px;
+}
+
+.password-card-box {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+  padding: 32px 36px 36px;
+  animation: card-appear 0.25s ease-out;
+}
+
+@keyframes card-appear {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.password-card-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: center;
+  margin: 0 0 24px;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.field-label--req {
+  color: #e11d48;
+}
+
+.field-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #0f172a;
+  border-radius: 6px;
+  height: 42px;
+  padding: 0 12px;
+  gap: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field-box:focus-within {
+  border-color: #be123c;
+  box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.12);
+}
+
+.field-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #0f172a;
+}
+
+.field-input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 13px;
+  color: #0f172a;
+  font-family: inherit;
+}
+
+.field-input::placeholder {
+  color: #94a3b8;
+}
+
+.field-toggle {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #0f172a;
+}
+
+.password-submit-btn {
+  margin-top: 8px;
+  width: 100%;
+  height: 44px;
+  background-color: var(--vju-red-btn);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+.password-submit-btn:hover {
+  background-color: #be123c;
+}
+
+.password-submit-btn:active {
+  transform: scale(0.99);
+}
+
+/* ==========================================================================
+   Modals & Popups (Figma Screenshot 6: Xác nhận...)
+   ========================================================================== */
+.confirm-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  z-index: 200;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.confirm-dialog-card {
+  width: 100%;
+  max-width: 300px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  padding: 22px 20px 16px;
+  text-align: center;
+  animation: scaleIn 0.15s ease-out;
+}
+
+.confirm-dialog-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 16px;
+}
+
+.confirm-dialog-desc {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0 0 20px;
+  line-height: 1.4;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.btn-dialog-cancel {
+  background: none;
+  border: 0;
+  font-size: 13.5px;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px 16px;
+  font-weight: 500;
+  transition: color 0.12s;
+}
+
+.btn-dialog-cancel:hover {
+  color: #0f172a;
+}
+
+.btn-dialog-logout {
+  background: none;
+  border: 0;
+  font-size: 13.5px;
+  color: #be123c;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 16px;
+  transition: opacity 0.12s;
+}
+
+.btn-dialog-logout:hover {
+  opacity: 0.85;
+}
+
+.btn-dialog-ok {
+  background: var(--vju-red-btn);
+  border: 0;
+  font-size: 13px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 18px;
+  border-radius: 6px;
+  transition: background 0.12s;
+}
+
+.btn-dialog-ok:hover {
+  background: #be123c;
+}
+

@@ -1,0 +1,284 @@
+.login-page {
+  --login-red: #b80520;
+  --login-navy: #00167a;
+  --login-teal: #00c3d0;
+  --login-green: #34c759;
+  --login-pink: #ff2d55;
+  --login-border: #bfbcbc;
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #fff;
+  font-family: "Inter Variable", Inter, -apple-system, Roboto, Helvetica, sans-serif;
+}
+
+/* Background scene (design canvas 1025x576, artwork 1040x650 offset -8/-31) */
+.login-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.login-backdrop-cover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, calc(100vh * 1025 / 576));
+  aspect-ratio: 1025 / 576;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.login-scene {
+  position: absolute;
+  top: calc(-31 / 576 * 100%);
+  left: calc(-8 / 1025 * 100%);
+  width: calc(1040 / 1025 * 100%);
+  aspect-ratio: 1040 / 650;
+}
+
+.scene-img {
+  position: absolute;
+  top: calc(var(--y) / 650 * 100%);
+  left: calc(var(--x) / 1040 * 100%);
+  width: calc(var(--w) / 1040 * 100%);
+  height: calc(var(--h) / 650 * 100%);
+  object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  filter: contrast(1.12) saturate(1.28) brightness(0.98);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.scene-ground { --x: 0; --y: 199; --w: 813; --h: 451; mix-blend-mode: multiply; }
+.scene-pond { --x: 8; --y: 165; --w: 388; --h: 451; mix-blend-mode: multiply; }
+.scene-fish { --x: 51; --y: 189; --w: 99; --h: 67; mix-blend-mode: multiply; transform-origin: center center; will-change: transform; }
+.scene-reeds { --x: 783; --y: 165; --w: 248; --h: 449; mix-blend-mode: multiply; }
+.scene-branch { --x: 693; --y: 30; --w: 347; --h: 232; mix-blend-mode: multiply; transform-origin: top right; will-change: transform; }
+.scene-hills { --x: 421; --y: 0; --w: 609; --h: 451; mix-blend-mode: multiply; }
+.scene-bloom { --x: 216; --y: 129; --w: 96; --h: 96; transform-origin: center center; will-change: transform; }
+.scene-stem { --x: 320; --y: 490; --w: 50; --h: 85; }
+
+/* Brand header */
+.login-brand {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 17px 25px;
+  pointer-events: none;
+}
+
+.brand-logo {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  color: var(--login-red);
+}
+
+.brand-school {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 19px;
+  letter-spacing: 0.115px;
+}
+
+.brand-system {
+  font-family: Anton, -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 36px;
+  letter-spacing: 0.047px;
+}
+
+/* Centered card */
+.login-main {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.login-card {
+  width: 324px;
+  max-width: 100%;
+  min-height: 440px;
+  margin: auto;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--login-border);
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 5px 5px 4px 0 rgba(0, 0, 0, 0.25);
+  transition: min-height 0.18s ease;
+}
+
+.login-card--roles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 440px;
+  padding: 24px 25px;
+}
+
+.roles-title {
+  align-self: stretch;
+  margin: 0;
+  color: var(--login-navy);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 31px;
+  letter-spacing: 0.741px;
+  text-align: center;
+}
+
+.roles-hint {
+  align-self: stretch;
+  margin: 0;
+  color: #000;
+  font-size: 9px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+}
+
+.role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 68.6px;
+  padding: 12px 55px 0 62px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.role-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--role-bg);
+  opacity: var(--role-opacity);
+}
+
+.role-card--admin {
+  --role-bg: #ffcece;
+  --role-opacity: 0.605;
+  --role-name: #c53640;
+  --role-tag-bg: #ffcece;
+  --role-tag-text: #d36f76;
+  --role-icon-bg: rgba(179, 53, 61, 0.1);
+  --role-arrow: #c53640;
+}
+
+.role-card--student {
+  --role-bg: #a2ddff;
+  --role-opacity: 0.6;
+  --role-name: #004aad;
+  --role-tag-bg: #79d3da;
+  --role-tag-text: #4274b6;
+  --role-icon-bg: rgba(0, 109, 255, 0.1);
+  --role-arrow: #004aad;
+}
+
+.role-card--teacher {
+  --role-bg: #c1ff72;
+  --role-opacity: 0.445;
+  --role-name: #4ca626;
+  --role-tag-bg: #99e17a;
+  --role-tag-text: #4ca626;
+  --role-icon-bg: rgba(76, 166, 38, 0.1);
+  --role-arrow: #09ad00;
+}
+
+.role-icon {
+  position: absolute;
+  top: 19px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--role-icon-bg);
+}
+
+.role-name {
+  position: relative;
+  display: block;
+  color: var(--role-name);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.role-desc {
+  position: relative;
+  display: block;
+  margin-top: 1px;
+  color: #000;
+  font-family: "Noto Sans", -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 7px;
+  line-height: 10.5px;
+}
+
+.role-tag {
+  position: absolute;
+  top: 16px;
+  right: 29px;
+  width: 81px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--role-tag-bg);
+  color: var(--role-tag-text);
+  font-size: 6px;
+  font-weight: 700;
+  line-height: 12px;
+  letter-spacing: 0.045px;
+  text-align: center;
+}
+
+.role-arrow {
+  position: absolute;
+  top: 29px;
+  right: 12px;
+}
+

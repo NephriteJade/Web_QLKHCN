@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Modals (3 Tab Form & User Profile Detail)
+   ========================================================================== */
+.course-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  z-index: 250;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.course-modal-card {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+  padding: 24px 28px;
+  animation: scaleIn 0.15s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.course-modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: center;
+  margin: 0 0 16px;
+}
+
+.course-modal-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 14px;
+}
+
+.modal-tab-pill {
+  flex: 1;
+  height: 32px;
+  background: #f1f5f9;
+  border: 0;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.modal-tab-pill:hover {
+  background: #e2e8f0;
+}
+
+.modal-tab-pill--active {
+  background: #fde8ea;
+  color: #7a1a2a;
+  font-weight: 700;
+}
+
+.modal-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-form-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.modal-form-input {
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: #0f172a;
+  outline: 0;
+  font-family: inherit;
+  transition: border-color 0.15s;
+}
+
+.modal-form-input:focus {
+  border-color: #be123c;
+}
+
+.modal-form-select {
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 30px 0 12px;
+  font-size: 13px;
+  color: #0f172a;
+  outline: 0;
+  background-color: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: border-color 0.15s;
+}
+
+.modal-form-select:focus {
+  border-color: #be123c;
+}
+
+.modal-date-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.modal-date-box input {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 38px 0 12px;
+  font-size: 13px;
+  outline: 0;
+  font-family: inherit;
+}
+
+.modal-date-box input:focus {
+  border-color: #be123c;
+}
+
+.modal-date-icon {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+
+/* File Upload Drop Zone */
+.modal-upload-zone {
+  border: 1.5px dashed #cbd5e1;
+  background: #fafafa;
+  border-radius: 8px;
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.modal-upload-zone:hover {
+  border-color: #7a1a2a;
+  background-color: #fff9fa;
+}
+
+.upload-prompt-text {
+  font-size: 12.5px;
+  color: #64748b;
+  text-align: center;
+}
+
+.upload-highlight {
+  color: #7a1a2a;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Footer Modal */
+.modal-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.btn-modal-cancel {
+  height: 38px;
+  padding: 0 22px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-modal-cancel:hover {
+  background: #f8fafc;
+}
+
+.btn-modal-submit {
+  height: 38px;
+  padding: 0 24px;
+  background: var(--vju-wine-btn);
+  border: 0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s;
+}
+
+.btn-modal-submit:hover {
+  background: var(--vju-wine-hover);
+}
+

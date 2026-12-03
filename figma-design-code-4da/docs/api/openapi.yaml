@@ -1,0 +1,627 @@
+openapi: 3.1.0
+info:
+  title: VJU Science & Technology Management System (Web_QLKHCN) API
+  version: 1.0.0
+  description: >
+    REST API contract for VJU Web_QLKHCN restructured to match CLUB-BASIC-VJU
+    standards: stateful DB session cookies, CSRF double-submit protection,
+    3-scope RBAC, offset/limit pagination, and RFC 7807 ProblemDetail errors.
+servers:
+  - url: /api/v1
+security:
+  - SessionCookie: []
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: QLKHCN_SESSION
+  schemas:
+    ProblemDetail:
+      type: object
+      required: [type, title, status, detail, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        instance: { type: [string, "null"] }
+    AuthUser:
+      type: object
+      required: [id, username, fullName, role, roleTitle, email, phone, code, department]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        fullName: { type: string }
+        role: { type: string, enum: [admin, teacher, student] }
+        roleTitle: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        code: { type: string }
+        department: { type: string }
+        avatarUrl: { type: [string, "null"] }
+        lastLogin: { type: [string, "null"] }
+    ModuleRecord:
+      type: object
+      required: [id, stt]
+      properties:
+        id: { type: string }
+        stt: { type: string }
+        approvalStatus: { type: [string, "null"] }
+        approvalNote: { type: [string, "null"] }
+    ModuleRecordListResponse:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ModuleRecord"
+        total: { type: integer }
+        offset: { type: integer }
+        limit: { type: integer }
+    AccountRecord:
+      type: object
+      required: [id, stt, unit, code, fullName, email, role, roleKey, status]
+      properties:
+        id: { type: string }
+        stt: { type: string }
+        unit: { type: string }
+        code: { type: string }
+        fullName: { type: string }
+        email: { type: string }
+        role: { type: string }
+        roleKey: { type: string }
+        status: { type: string }
+    AccountListResponse:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountRecord"
+        total: { type: integer }
+        offset: { type: integer }
+        limit: { type: integer }
+    NotificationItem:
+      type: object
+      required: [id, title, content, time, category, read]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        content: { type: string }
+        time: { type: string }
+        category: { type: string }
+        read: { type: boolean }
+        targetView: { type: [string, "null"] }
+    OverviewStatistics:
+      type: object
+      required: [topicsTotal, publicationsTotal, advisingTotal, conferencesTotal]
+      properties:
+        topicsTotal: { type: integer }
+        publicationsTotal: { type: integer }
+        advisingTotal: { type: integer }
+        conferencesTotal: { type: integer }
+    AuditLogItem:
+      type: object
+      required: [id, actorCode, action, moduleKey, targetId, summary, createdAt]
+      properties:
+        id: { type: string }
+        actorCode: { type: string }
+        action: { type: string }
+        moduleKey: { type: string }
+        targetId: { type: string }
+        summary: { type: string }
+        createdAt: { type: string }
+    AuditLogListResponse:
+      type: object
+      required: [items, total, offset, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogItem"
+        total: { type: integer }
+        offset: { type: integer }
+        limit: { type: integer }
+paths:
+  /auth/csrf:
+    get:
+      operationId: issueCsrfToken
+      summary: Issue SPA CSRF cookie token
+      security: []
+      x-permission: PUBLIC
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: CSRF token issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+  /auth/login:
+    post:
+      operationId: loginWithCredentials
+      summary: Sign in with username/email/code and password
+      security: []
+      x-permission: PUBLIC
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Authenticated session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+  /auth/google:
+    post:
+      operationId: loginWithGoogle
+      summary: Sign in with VJU Google Workspace email
+      security: []
+      x-permission: PUBLIC
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Authenticated via Google Workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/AuthUser"
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      summary: Request 6-digit password reset OTP
+      security: []
+      x-permission: PUBLIC
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: OTP generated
+          content:
+            application/json:
+              schema:
+                type: object
+  /auth/verify-otp:
+    post:
+      operationId: verifyOtp
+      summary: Verify 6-digit password reset OTP
+      security: []
+      x-permission: PUBLIC
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: OTP verified and resetToken issued
+          content:
+            application/json:
+              schema:
+                type: object
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      summary: Complete password reset and revoke open sessions
+      security: []
+      x-permission: PUBLIC
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Password updated
+          content:
+            application/json:
+              schema:
+                type: object
+  /auth/logout:
+    post:
+      operationId: logoutSession
+      summary: Revoke current server session
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "204":
+          description: Session logged out
+        "401":
+          description: Unauthorized
+        "403":
+          description: CSRF invalid
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      summary: Change current user password and rotate session
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /auth/me:
+    get:
+      operationId: getCurrentSessionUser
+      summary: Read current authenticated user
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Current user DTO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Account locked/inactive
+  /users/me/profile:
+    patch:
+      operationId: updateMyProfile
+      summary: Update current authenticated user profile
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Updated user DTO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /users/me/effective-permissions:
+    get:
+      operationId: getMyEffectivePermissions
+      summary: Read effective permissions for current user across all 12 modules
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Effective permission map
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /accounts:
+    get:
+      operationId: listAccounts
+      summary: List user accounts
+      x-permission: accounts.view
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Paginated accounts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountListResponse"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    post:
+      operationId: createAccount
+      summary: Create a new user account
+      x-permission: accounts.create
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /accounts/{id}:
+    patch:
+      operationId: updateAccount
+      summary: Update user account or lock status
+      x-permission: accounts.edit
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Account updated
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    delete:
+      operationId: deleteAccount
+      summary: Anonymize and deactivate user account
+      x-permission: accounts.delete
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "204":
+          description: Account anonymized
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /accounts/{id}/permissions:
+    get:
+      operationId: getAccountPermissions
+      summary: Get effective permission matrix for a target account
+      x-permission: accounts.edit
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Target effective permissions
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    put:
+      operationId: saveAccountPermissions
+      summary: Save role and per-module permission overrides for a target account
+      x-permission: accounts.edit
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Saved effective permissions
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /modules/{moduleKey}:
+    get:
+      operationId: listModuleRecords
+      summary: List records for a QLKHCN module
+      x-permission: module.view
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Paginated module records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModuleRecordListResponse"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    post:
+      operationId: createModuleRecord
+      summary: Create a record in a QLKHCN module
+      x-permission: module.create
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "201":
+          description: Record created
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /modules/{moduleKey}/{id}:
+    patch:
+      operationId: updateModuleRecord
+      summary: Update a QLKHCN module record
+      x-permission: module.edit
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Record updated
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+    delete:
+      operationId: deleteModuleRecord
+      summary: Delete a QLKHCN module record
+      x-permission: module.delete
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "204":
+          description: Record deleted
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /modules/{moduleKey}/{id}/approve:
+    post:
+      operationId: approveModuleRecord
+      summary: Approve a workflow record
+      x-permission: module.approve
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Record approved
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /modules/{moduleKey}/{id}/supplement:
+    post:
+      operationId: requestSupplementModuleRecord
+      summary: Request supplemental edits on a workflow record
+      x-permission: module.approve
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Supplement requested
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /notifications:
+    get:
+      operationId: listNotifications
+      summary: List notifications for current user
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Notification list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/NotificationItem"
+                  unreadCount: { type: integer }
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      summary: Mark all visible notifications as read
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Marked all read
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      summary: Mark one notification as read
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /statistics/overview:
+    get:
+      operationId: getOverviewStatistics
+      summary: Get aggregated KPI and chart statistics
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Aggregated statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverviewStatistics"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /attachments:
+    post:
+      operationId: uploadAttachment
+      summary: Upload evidence document or attachment binary
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "201":
+          description: Attachment stored
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /attachments/{id}:
+    get:
+      operationId: downloadAttachment
+      summary: Download or preview stored attachment
+      x-permission: AUTHENTICATED
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Attachment binary stream
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+  /audit-logs:
+    get:
+      operationId: listAuditLogs
+      summary: List security and workflow audit logs
+      x-permission: accounts.edit
+      x-implementation-status: IMPLEMENTED
+      responses:
+        "200":
+          description: Paginated audit logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogListResponse"
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden

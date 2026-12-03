@@ -1,0 +1,45 @@
+.header-divider-v {
+  width: 1px;
+  height: 20px;
+  background-color: #f0b8be;
+}
+
+/* User Trigger */
+.user-trigger-wrap {
+  position: relative;
+}
+
+.user-trigger-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background 0.15s;
+  text-align: left;
+}
+
+.user-trigger-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.user-text-col {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-display-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.user-display-sub {
+  font-size: 10px;
+  color: #64748b;
+}
+

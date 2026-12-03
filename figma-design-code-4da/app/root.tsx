@@ -1,12 +1,11 @@
 import { configureTracking } from "@agent-native/core/client/analytics";
 import { appPath } from "@agent-native/core/client/api-path";
-import { useDbSync } from "@agent-native/core/client/hooks";
-import { createAgentNativeQueryClient } from "@agent-native/core/client/hooks";
+import { createAgentNativeQueryClient, useDbSync } from "@agent-native/core/client/hooks";
 import { getThemeInitScript } from "@agent-native/core/client/ui";
 import { AppProviders } from "@agent-native/toolkit/app/providers";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { useEffect, useState } from "react";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import type { LinksFunction } from "react-router";
 
 import { Layout as AppLayout } from "@/components/layout/Layout";
@@ -14,6 +13,7 @@ import { AppToolkitProvider } from "@/components/ui/toolkit-provider";
 import { useNavigationState } from "@/hooks/use-navigation-state";
 import { APP_NAME, APP_TITLE } from "@/lib/app-config";
 import { TAB_ID } from "@/lib/tab-id";
+import { I18nProvider } from "@/providers/I18nContext";
 
 import stylesheet from "./global.css?url";
 
@@ -39,10 +39,18 @@ export const links: LinksFunction = () => [
 ];
 
 const THEME_INIT_SCRIPT = getThemeInitScript();
+const PUBLIC_PATHS = ["/", "/dashboard"];
+
+/** Renders children only after hydration so browser-only hooks never run on the server. */
+function ClientOnly({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted ? <>{children}</> : null;
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta
@@ -87,13 +95,20 @@ function DbSyncSetup() {
 
 export default function Root() {
   const [queryClient] = useState(() => createAgentNativeQueryClient());
+  const location = useLocation();
+  const isPublicPath = PUBLIC_PATHS.includes(location.pathname);
+
   return (
     <AppToolkitProvider>
-      <AppProviders queryClient={queryClient}>
-        <DbSyncSetup />
-        <AppLayout>
-          <Outlet />
-        </AppLayout>
+      <AppProviders queryClient={queryClient} isPublicPath={isPublicPath}>
+        <I18nProvider>
+          <ClientOnly>
+            <DbSyncSetup />
+          </ClientOnly>
+          <AppLayout>
+            <Outlet />
+          </AppLayout>
+        </I18nProvider>
       </AppProviders>
     </AppToolkitProvider>
   );

@@ -1,0 +1,121 @@
+entries:
+  - method: GET
+    path: /api/v1/auth/csrf
+    operationId: issueCsrfToken
+    permission: PUBLIC
+  - method: POST
+    path: /api/v1/auth/login
+    operationId: loginWithCredentials
+    permission: PUBLIC
+  - method: POST
+    path: /api/v1/auth/google
+    operationId: loginWithGoogle
+    permission: PUBLIC
+  - method: POST
+    path: /api/v1/auth/forgot-password
+    operationId: forgotPassword
+    permission: PUBLIC
+  - method: POST
+    path: /api/v1/auth/verify-otp
+    operationId: verifyOtp
+    permission: PUBLIC
+  - method: POST
+    path: /api/v1/auth/reset-password
+    operationId: resetPassword
+    permission: PUBLIC
+  - method: POST
+    path: /api/v1/auth/logout
+    operationId: logoutSession
+    permission: AUTHENTICATED
+  - method: POST
+    path: /api/v1/auth/change-password
+    operationId: changePassword
+    permission: AUTHENTICATED
+  - method: GET
+    path: /api/v1/auth/me
+    operationId: getCurrentSessionUser
+    permission: AUTHENTICATED
+  - method: PATCH
+    path: /api/v1/users/me/profile
+    operationId: updateMyProfile
+    permission: AUTHENTICATED
+  - method: GET
+    path: /api/v1/users/me/effective-permissions
+    operationId: getMyEffectivePermissions
+    permission: AUTHENTICATED
+  - method: GET
+    path: /api/v1/accounts
+    operationId: listAccounts
+    permission: accounts.view
+  - method: POST
+    path: /api/v1/accounts
+    operationId: createAccount
+    permission: accounts.create
+  - method: PATCH
+    path: /api/v1/accounts/{id}
+    operationId: updateAccount
+    permission: accounts.edit
+  - method: DELETE
+    path: /api/v1/accounts/{id}
+    operationId: deleteAccount
+    permission: accounts.delete
+  - method: GET
+    path: /api/v1/accounts/{id}/permissions
+    operationId: getAccountPermissions
+    permission: accounts.edit
+  - method: PUT
+    path: /api/v1/accounts/{id}/permissions
+    operationId: saveAccountPermissions
+    permission: accounts.edit
+  - method: GET
+    path: /api/v1/modules/{moduleKey}
+    operationId: listModuleRecords
+    permission: module.view
+  - method: POST
+    path: /api/v1/modules/{moduleKey}
+    operationId: createModuleRecord
+    permission: module.create
+  - method: PATCH
+    path: /api/v1/modules/{moduleKey}/{id}
+    operationId: updateModuleRecord
+    permission: module.edit
+  - method: DELETE
+    path: /api/v1/modules/{moduleKey}/{id}
+    operationId: deleteModuleRecord
+    permission: module.delete
+  - method: POST
+    path: /api/v1/modules/{moduleKey}/{id}/approve
+    operationId: approveModuleRecord
+    permission: module.approve
+  - method: POST
+    path: /api/v1/modules/{moduleKey}/{id}/supplement
+    operationId: requestSupplementModuleRecord
+    permission: module.approve
+  - method: GET
+    path: /api/v1/notifications
+    operationId: listNotifications
+    permission: AUTHENTICATED
+  - method: POST
+    path: /api/v1/notifications/read-all
+    operationId: markAllNotificationsRead
+    permission: AUTHENTICATED
+  - method: POST
+    path: /api/v1/notifications/{id}/read
+    operationId: markNotificationRead
+    permission: AUTHENTICATED
+  - method: GET
+    path: /api/v1/statistics/overview
+    operationId: getOverviewStatistics
+    permission: AUTHENTICATED
+  - method: POST
+    path: /api/v1/attachments
+    operationId: uploadAttachment
+    permission: AUTHENTICATED
+  - method: GET
+    path: /api/v1/attachments/{id}
+    operationId: downloadAttachment
+    permission: AUTHENTICATED
+  - method: GET
+    path: /api/v1/audit-logs
+    operationId: listAuditLogs
+    permission: accounts.edit
