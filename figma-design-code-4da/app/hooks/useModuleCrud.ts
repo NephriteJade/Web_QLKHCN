@@ -1,23 +1,41 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { accountsApi } from "@/api/accounts.api";
-import { modulesApi, type AcademicModuleKey } from "@/api/modules.api";
+import {
+  modulesApi,
+  type AcademicModuleKey,
+  type ModuleListParams,
+} from "@/api/modules.api";
 import { queryKeys } from "@/lib/api";
 import type { AccountRecord, Role, RolePermissionMap } from "@/types";
 
 export function useAcademicModule<T extends { id?: string; stt: string }>(
   moduleKey: AcademicModuleKey,
+  params: ModuleListParams = { limit: 200 },
 ) {
   const qc = useQueryClient();
-  const listKey = queryKeys.moduleList(moduleKey);
+  const listKey = queryKeys.moduleList(moduleKey, {
+    search: params.search,
+    filter: params.filter,
+  });
 
   const query = useQuery({
-    queryKey: listKey,
-    queryFn: () => modulesApi.list<T>(moduleKey, { limit: 200 }),
+    queryKey: [
+      ...listKey,
+      params.offset ?? 0,
+      params.limit ?? 200,
+      params.guidanceType ?? "",
+      params.projectType ?? "",
+      params.role ?? "",
+      params.userId ?? "",
+    ],
+    queryFn: () => modulesApi.list<T>(moduleKey, params),
   });
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["modules", moduleKey] });
     qc.invalidateQueries({ queryKey: queryKeys.overviewStats });
+    qc.invalidateQueries({ queryKey: ["dashboard", "overview"] });
+    qc.invalidateQueries({ queryKey: ["dashboard", "tasks"] });
     qc.invalidateQueries({ queryKey: queryKeys.notifications });
   };
 
@@ -38,6 +56,11 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
     onSuccess: invalidate,
   });
 
+  const submitMutation = useMutation({
+    mutationFn: (id: string) => modulesApi.submit<T>(moduleKey, id),
+    onSuccess: invalidate,
+  });
+
   const approveMutation = useMutation({
     mutationFn: (id: string) => modulesApi.approve<T>(moduleKey, id),
     onSuccess: invalidate,
@@ -49,17 +72,25 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
     onSuccess: invalidate,
   });
 
+  const registerConferenceMutation = useMutation({
+    mutationFn: (id: string) => modulesApi.registerConference<T>(id),
+    onSuccess: invalidate,
+  });
+
   return {
     items: query.data?.items ?? [],
     total: query.data?.total ?? 0,
     isLoading: query.isLoading,
+    refetch: query.refetch,
     createItem: (payload: Record<string, unknown>) => createMutation.mutateAsync(payload),
     updateItem: (id: string, patch: Record<string, unknown>) =>
       updateMutation.mutateAsync({ id, patch }),
     deleteItem: (id: string) => deleteMutation.mutateAsync(id),
+    submitItem: (id: string) => submitMutation.mutateAsync(id),
     approveItem: (id: string) => approveMutation.mutateAsync(id),
     requestSupplement: (id: string, note: string) =>
       supplementMutation.mutateAsync({ id, note }),
+    registerConference: (id: string) => registerConferenceMutation.mutateAsync(id),
   };
 }
 

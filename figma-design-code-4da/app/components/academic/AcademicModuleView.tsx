@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AcademicModuleKey } from "@/api/modules.api";
+import type { DashboardTaskItem } from "@/api/statistics.api";
 import { TableList } from "@/components/shared/table/TableList";
 import { ACADEMIC_MODULE_REGISTRY } from "@/forms/module-registry";
 import type { CrudModalConfig } from "@/forms/module-schema.types";
@@ -15,6 +16,7 @@ interface AcademicModuleViewProps {
   t: TranslationDictionary;
   permission: ModulePermission;
   stats?: OverviewStatistics;
+  tasks?: DashboardTaskItem[];
   onOpenModal: (modal: CrudModalConfig) => void;
   onRequestDelete: (label: string, onConfirm: () => Promise<void>) => void;
   onRequestSupplement: (label: string, onConfirm: (note: string) => Promise<void>) => void;
@@ -28,16 +30,32 @@ export function AcademicModuleView({
   t,
   permission,
   stats,
+  tasks,
   onOpenModal,
   onRequestDelete,
   onRequestSupplement,
   onToast,
 }: AcademicModuleViewProps) {
   const cfg = ACADEMIC_MODULE_REGISTRY[moduleKey];
-  const crud = useAcademicModule<{ id?: string; stt: string }>(moduleKey);
   const [search, setSearch] = useState("");
   const [filterVal, setFilterVal] = useState("all");
   const [selected, setSelected] = useState<{ id?: string; stt: string } | null>(null);
+
+  const guidanceType =
+    moduleKey === "bachelor-guide"
+      ? "bachelor"
+      : moduleKey === "master-guide"
+        ? "master"
+        : undefined;
+
+  const crud = useAcademicModule<{ id?: string; stt: string }>(moduleKey, {
+    search: search.trim() || undefined,
+    filter: filterVal !== "all" ? filterVal : undefined,
+    guidanceType,
+    role: user.role,
+    userId: user.id ? String(user.id) : undefined,
+    limit: 200,
+  });
 
   useEffect(() => {
     setSearch("");
@@ -45,7 +63,7 @@ export function AcademicModuleView({
     setSelected(null);
   }, [moduleKey]);
 
-  const ctx = { t, lang, user, stats };
+  const ctx = { t, lang, user, stats, tasks: tasks ?? [] };
   const isConference = moduleKey === "conference";
   const canCreate = isConference ? user.role === "admin" : permission.create;
   const canDelete = isConference ? user.role === "admin" : permission.delete;
@@ -54,6 +72,72 @@ export function AcademicModuleView({
     : cfg.canEditRow
       ? (row: { id?: string; stt: string }) => Boolean(permission.edit && cfg.canEditRow!(row, user))
       : permission.edit;
+
+  const handleSubmitProject = async (item: { id?: string; stt: string }) => {
+    try {
+      const res = await crud.submitItem(item.id || item.stt);
+      setSelected(res.item);
+      onToast(
+        (t as unknown as { crud?: { submittedSuccess?: string } }).crud?.submittedSuccess ??
+          "Đã nộp đề tài thành công.",
+      );
+    } catch (err) {
+      onToast(errorMessage(err));
+    }
+  };
+
+  const handleRegisterConference = async (item: { id?: string; stt: string }) => {
+    try {
+      const res = await crud.registerConference(item.id || item.stt);
+      setSelected((res as { item?: { id?: string; stt: string } })?.item ?? item);
+      onToast("Đăng ký tham dự thành công.");
+    } catch (err) {
+      onToast(errorMessage(err));
+    }
+  };
+
+  const baseColumns = cfg.columns(ctx);
+  const columns =
+    moduleKey === "conference"
+      ? [
+          ...baseColumns,
+          {
+            key: "registrationStatus",
+            header: "Đăng ký tham dự",
+            render: (row: any) => {
+              const status = String(row.registrationStatus || row.registration_status || "not_registered");
+              if (status === "registered" || status === "approved") {
+                return <span className="badge-tag-status badge-tag-status--success">Đã đăng ký</span>;
+              }
+              if (status === "rejected") {
+                return <span className="badge-tag-status badge-tag-status--danger">Từ chối</span>;
+              }
+              return (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleRegisterConference(row);
+                  }}
+                >
+                  Đăng ký
+                </button>
+              );
+            },
+            csvValue: (row: any) => {
+              const status = String(row.registrationStatus || row.registration_status || "not_registered");
+              if (status === "registered" || status === "approved") return "Đã đăng ký";
+              if (status === "rejected") return "Từ chối";
+              return "Đăng ký";
+            },
+          } as any,
+        ]
+      : baseColumns;
+
+  const canSubmitProject =
+    (moduleKey === "student-research" || moduleKey === "lecturer-topics") &&
+    (user.role === "student" || user.role === "teacher" || user.role === "admin");
 
   return (
     <TableList
@@ -76,9 +160,28 @@ export function AcademicModuleView({
       canDelete={canDelete}
       selectedItem={selected}
       onSelectItem={setSelected}
-      columns={cfg.columns(ctx)}
+      columns={columns}
       detailTitle={(item) => cfg.detailTitle(item, ctx)}
       detailFields={cfg.detailFields(ctx)}
+      extraRowActions={
+        canSubmitProject
+          ? (item) => {
+              const status = String((item as any).approvalStatus || (item as any).status || "");
+              const alreadySubmitted = ["submitted", "approved", "pending"].includes(status);
+              return (
+                <button
+                  type="button"
+                  className="table-action-icon"
+                  title={alreadySubmitted ? "Đã nộp" : "Nộp đề tài"}
+                  disabled={alreadySubmitted}
+                  onClick={() => void handleSubmitProject(item)}
+                >
+                  {alreadySubmitted ? "✓" : "Nộp"}
+                </button>
+              );
+            }
+          : undefined
+      }
       showApproval={Boolean(cfg.showApproval)}
       canApprove={user.role === "admin"}
       onApprove={async (item) => {

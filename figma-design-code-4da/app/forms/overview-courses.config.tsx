@@ -20,7 +20,7 @@ export const OVERVIEW_CONFIG: AcademicModuleDescriptor<OverviewTask> = {
     { value: "done", label: t.statuses.done },
   ],
   filterPredicate: (task, f) => task.status === f,
-  topSlot: ({ stats, t }) => <OverviewStatsPanel stats={stats} t={t} />,
+  topSlot: ({ stats, tasks, t }) => <OverviewStatsPanel stats={stats} tasks={tasks ?? []} t={t} />,
   columns: ({ t, lang }) => [
     { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (row) => row.stt },
     {
@@ -91,7 +91,14 @@ export const OVERVIEW_CONFIG: AcademicModuleDescriptor<OverviewTask> = {
   editFields: (ctx) => OVERVIEW_CONFIG.addFields(ctx),
   normalizePayload: (vals, { t }) => {
     const status = (vals.status as OverviewTask["status"]) || "processing";
-    return { ...vals, status, statusText: t.statuses[status] };
+    return {
+      ...vals,
+      title: String(vals.title ?? "").trim(),
+      department: String(vals.department ?? "").trim(),
+      assignee: String(vals.assignee ?? "").trim(),
+      status,
+      statusText: t.statuses[status],
+    };
   },
 };
 
@@ -110,7 +117,7 @@ export const COURSES_CONFIG: AcademicModuleDescriptor<CourseRow> = {
     { value: "Thạc sĩ", label: t.courses.levelMaster },
     { value: "Tiến sĩ", label: t.courses.levelPhd },
   ],
-  filterPredicate: (c, f) => !c.level || c.level === f,
+  filterPredicate: (c, f) => c.level === f,
   columns: ({ t, lang }) => [
     { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (c) => c.stt },
     {
@@ -202,5 +209,17 @@ export const COURSES_CONFIG: AcademicModuleDescriptor<CourseRow> = {
     { name: "notes", label: t.crud.notes, tab: "t3", type: "textarea" },
   ],
   editFields: (ctx) => COURSES_CONFIG.addFields(ctx),
-  normalizePayload: (vals) => vals,
+  normalizePayload: (vals) => {
+    const rawCredits = Number(vals.credits);
+    const credits = Number.isFinite(rawCredits) && rawCredits >= 0 ? rawCredits : 3;
+    return {
+      ...vals,
+      code: String(vals.code ?? "").trim().toUpperCase(),
+      name: String(vals.name ?? "").trim(),
+      program: String(vals.program ?? "").trim(),
+      academicYear: String(vals.academicYear ?? "2025-2026").trim(),
+      lecturer: String(vals.lecturer ?? "").trim(),
+      credits,
+    };
+  },
 };

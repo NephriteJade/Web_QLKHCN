@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { DashboardTaskItem } from "@/api/statistics.api";
 import type { FormFieldSchema, ModalTabDef } from "@/components/shared/modals/ModalForm";
 import type { DetailField, FilterConfig, TableColumn } from "@/components/shared/table/TableList";
 import type { Language, TranslationDictionary } from "@/i18n/translations";
@@ -19,6 +20,7 @@ export interface ModuleViewContext {
   lang: Language;
   user: User;
   stats?: OverviewStatistics;
+  tasks?: DashboardTaskItem[];
 }
 
 export interface AcademicModuleDescriptor<T extends { id?: string; stt: string }> {

@@ -58,7 +58,16 @@ export function DashboardPage({
   const [permModalTarget, setPermModalTarget] = useState<AccountRecord | null>(null);
 
   const notificationsHook = useNotifications(true);
-  const statsQuery = useOverviewStats(currentView === "overview");
+  const [overviewYear, setOverviewYear] = useState<string>("2025-2026");
+const [overviewUnit, setOverviewUnit] = useState<string>("all");
+
+const statsQuery = useOverviewStats({
+  enabled: currentView === "overview",
+  role: user.role,
+  userId: user.id,
+  academicYear: overviewYear,
+  unit: overviewUnit,
+});
   const accountsHook = useAccountsModule();
 
   const showToast = (msg: string) => {
@@ -206,6 +215,7 @@ export function DashboardPage({
                 t={t}
                 permission={perm(currentView as AcademicModuleKey)}
                 stats={statsQuery.data}
+                tasks={statsQuery.tasks}
                 onOpenModal={setCrudModal}
                 onRequestDelete={(itemLabel, onConfirm) => setDeleteConfirm({ itemLabel, onConfirm })}
                 onRequestSupplement={(label, onSubmit) => setSupplementRequest({ label, onSubmit })}

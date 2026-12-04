@@ -106,6 +106,12 @@ export const STUDENT_RESEARCH_CONFIG: AcademicModuleDescriptor<StudentResearchRe
     const status = (vals.status as StudentResearchRecord["status"]) || "doing";
     return {
       ...vals,
+      projectType: "student_research",
+      topicCode: String(vals.topicCode ?? "").trim().toUpperCase(),
+      topicName: String(vals.topicName ?? "").trim(),
+      students: String(vals.students ?? "").trim(),
+      classCohort: String(vals.classCohort ?? "").trim(),
+      supervisor: String(vals.supervisor ?? "").trim(),
       language: vals.language || "Tiếng Việt",
       status,
       statusText: status === "doing" ? t.statuses.doing_ungraded : status === "pending_report" ? t.statuses.pending_report : t.statuses.done,
@@ -188,6 +194,11 @@ export const LECTURER_TOPICS_CONFIG: AcademicModuleDescriptor<FacultyTopicRecord
   editFields: (ctx) => LECTURER_TOPICS_CONFIG.addFields(ctx),
   normalizePayload: (vals) => ({
     ...vals,
+    projectType: "lecturer_topic",
+    code: String(vals.code ?? "").trim().toUpperCase(),
+    title: String(vals.title ?? "").trim(),
+    leader: String(vals.leader ?? "").trim(),
+    unit: String(vals.unit ?? "").trim(),
     reward: vals.reward || "Chưa có",
     acceptanceDate: vals.acceptanceDate || "15/12/2026 - dự kiến",
     projectProgram: vals.projectProgram || "Chiến lược KHCN VJU",
