@@ -54,6 +54,12 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
     onSuccess: invalidate,
   });
 
+  const conferenceRegMutation = useMutation({
+    mutationFn: ({ id, registrationStatus }: { id: string; registrationStatus: string }) =>
+      modulesApi.setConferenceRegistration<T>(id, registrationStatus),
+    onSuccess: invalidate,
+  });
+
   return {
     items: query.data?.items ?? [],
     total: query.data?.total ?? 0,
@@ -66,6 +72,8 @@ export function useAcademicModule<T extends { id?: string; stt: string }>(
     submitProjectItem: (id: string) => submitProjectMutation.mutateAsync(id),
     requestSupplement: (id: string, note: string) =>
       supplementMutation.mutateAsync({ id, note }),
+    setConferenceRegistration: (id: string, registrationStatus: string) =>
+      conferenceRegMutation.mutateAsync({ id, registrationStatus }),
   };
 }
 

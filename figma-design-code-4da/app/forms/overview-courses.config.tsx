@@ -26,7 +26,7 @@ export const OVERVIEW_CONFIG: AcademicModuleDescriptor<OverviewTask> = {
   ],
   filterPredicate: (task, f) => task.status === f,
   topSlot: ({ stats, t, user }) => (
-    <OverviewStatsPanel stats={stats} t={t} role={user.role} />
+    <OverviewStatsPanel stats={stats} t={t} role={user.role} userId={user.id} />
   ),
   columns: ({ t, lang }) => [
     { key: "stt", header: t.crud.stt, className: "table-col-stt", render: (row) => row.stt },

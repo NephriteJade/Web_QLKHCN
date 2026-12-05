@@ -7,14 +7,16 @@ export function OverviewStatsPanel({
   stats: initialStats,
   t,
   role = "admin",
+  userId,
 }: {
   stats?: OverviewStatistics;
   t: TranslationDictionary;
   role?: Role;
+  userId?: string;
 }) {
   const [academicYear, setAcademicYear] = useState("2025-2026");
   const [unit, setUnit] = useState("all");
-  const statsQuery = useOverviewStats(true, { academicYear, unit });
+  const statsQuery = useOverviewStats(true, { academicYear, unit, role, userId });
   const stats = statsQuery.data ?? initialStats;
   const topicsTotal = stats?.topicsTotal ?? 0;
   const pubsTotal = stats?.publicationsTotal ?? 0;

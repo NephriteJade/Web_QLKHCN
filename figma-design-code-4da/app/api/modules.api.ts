@@ -135,6 +135,33 @@ function extractItem(
   return normalizeModuleRecord(moduleKey, resolved, 0);
 }
 
+function normalizeKey(value: unknown): string {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function matchesModuleType(moduleKey: AcademicModuleKey, item: Record<string, unknown>): boolean {
+  if (moduleKey === "bachelor-guide" || moduleKey === "master-guide") {
+    const raw = normalizeKey(item.guidanceType);
+    if (!raw) return true;
+    const isBachelor = raw.includes("dai hoc") || raw.includes("bachelor") || raw.includes("cu nhan");
+    const isMaster = raw.includes("cao hoc") || raw.includes("master") || raw.includes("thac si");
+    if (moduleKey === "bachelor-guide" && isMaster && !isBachelor) return false;
+    if (moduleKey === "master-guide" && isBachelor && !isMaster) return false;
+  }
+  if (moduleKey === "student-research" || moduleKey === "lecturer-topics") {
+    const raw = normalizeKey(item.projectType);
+    if (!raw) return true;
+    const isStudent = raw.includes("sinh vien") || raw.includes("student");
+    const isLecturer = raw.includes("giang vien") || raw.includes("cap truong") || raw.includes("co so") || raw.includes("lecturer");
+    if (moduleKey === "student-research" && isLecturer && !isStudent) return false;
+    if (moduleKey === "lecturer-topics" && isStudent && !isLecturer) return false;
+  }
+  return true;
+}
+
 export const modulesApi = {
   list: async <T>(
     moduleKey: AcademicModuleKey,
@@ -150,11 +177,13 @@ export const modulesApi = {
 
     const rawPage = await api<unknown>(path);
     const page = unwrapPage<unknown>(rawPage);
+    const normalizedItems = page.items
+      .map((item, index) => normalizeModuleRecord(moduleKey, item, index))
+      .filter((item) => matchesModuleType(moduleKey, item));
     return {
       ...page,
-      items: page.items.map(
-        (item, index) => normalizeModuleRecord(moduleKey, item, index) as T,
-      ),
+      total: normalizedItems.length === page.items.length ? page.total : normalizedItems.length,
+      items: normalizedItems as T[],
     };
   },
 
@@ -208,12 +237,17 @@ export const modulesApi = {
       : api<void>(API_ROUTES.modules.item(moduleKey, id), { method: "DELETE" });
   },
 
-  submitProject: <T>(id: string, moduleKey: AcademicModuleKey = "student-research") =>
-    api<unknown>(API_ROUTES.resources.projectSubmit(id), { method: "POST" }).then(
-      (raw) => ({
-        item: extractItem(moduleKey, raw, { id }) as T,
-      }),
-    ),
+  submitProject: <T>(id: string, moduleKey: AcademicModuleKey = "student-research") => {
+    const spec = specFor(moduleKey);
+    return api<unknown>(API_ROUTES.resources.projectSubmit(id), {
+      method: "POST",
+      body: JSON.stringify(
+        spec?.typeParam ? { [spec.typeParam.key]: spec.typeParam.value } : {},
+      ),
+    }).then((raw) => ({
+      item: extractItem(moduleKey, raw, { id }) as T,
+    }));
+  },
 
   approve: <T>(moduleKey: AcademicModuleKey, id: string) => {
     // SRS dùng POST /projects/{id}/submit cho quy trình nộp đề tài.
@@ -231,10 +265,15 @@ export const modulesApi = {
       body: JSON.stringify({ note }),
     }).then((raw) => ({ item: extractItem(moduleKey, raw, { id, notes: note }) as T })),
 
-  /** Cập nhật trạng thái đăng ký tham dự hội thảo (nếu Backend hỗ trợ). */
-  setConferenceRegistration: (id: string, registrationStatus: string) =>
+  /** Cập nhật trạng thái đăng ký tham dự hội thảo qua API Backend. */
+  setConferenceRegistration: <T>(id: string, registrationStatus: string) =>
     api<unknown>(API_ROUTES.resources.conference(id), {
       method: "PUT",
-      body: JSON.stringify({ registrationStatus }),
-    }),
+      body: JSON.stringify({
+        registrationStatus,
+        participationStatus: registrationStatus,
+      }),
+    }).then((raw) => ({
+      item: extractItem("conference", raw, { id, registrationStatus }) as T,
+    })),
 };

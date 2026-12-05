@@ -60,7 +60,12 @@ export function DashboardPage({
   const [permModalTarget, setPermModalTarget] = useState<AccountRecord | null>(null);
 
   const notificationsHook = useNotifications(true);
-  const statsQuery = useOverviewStats(currentView === "overview");
+  const statsQuery = useOverviewStats(currentView === "overview", {
+    academicYear: "2025-2026",
+    unit: "all",
+    role: user.role,
+    userId: user.id,
+  });
   const accountsHook = useAccountsModule(user.role === "admin");
 
   const showToast = (msg: string) => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { modulesApi, type AcademicModuleKey } from "@/api/modules.api";
+import type { AcademicModuleKey } from "@/api/modules.api";
 import { TableList } from "@/components/shared/table/TableList";
 import { ACADEMIC_MODULE_REGISTRY } from "@/forms/module-registry";
 import type { CrudModalConfig } from "@/forms/module-schema.types";
@@ -77,14 +77,29 @@ export function AcademicModuleView({
       ? (row: { id?: string; stt: string }) => Boolean(permission.edit && cfg.canEditRow!(row, user))
       : permission.edit;
 
-  const handleConferenceRegChange = (
+  const handleConferenceRegChange = async (
     item: { id?: string; stt: string },
     next: ConferenceRegistrationStatus,
   ) => {
     const key = recordKey(item);
+    const hadOverride = key in registrationByKey;
+    const prevOverride = registrationByKey[key];
     setRegistrationByKey((prev) => ({ ...prev, [key]: next }));
-    onToast(t.conference.registrationUpdated);
-    void modulesApi.setConferenceRegistration(item.id || key, next).catch(() => undefined);
+    try {
+      const res = await crud.setConferenceRegistration(item.id || key, next);
+      if (selected && recordKey(selected) === key) {
+        setSelected(res.item);
+      }
+      onToast(t.conference.registrationUpdated);
+    } catch (err) {
+      setRegistrationByKey((prev) => {
+        const copy = { ...prev };
+        if (hadOverride && prevOverride !== undefined) copy[key] = prevOverride;
+        else delete copy[key];
+        return copy;
+      });
+      onToast(errorMessage(err));
+    }
   };
 
   const baseColumns = cfg.columns(ctx);
