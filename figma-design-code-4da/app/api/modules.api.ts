@@ -155,7 +155,12 @@ function matchesModuleType(moduleKey: AcademicModuleKey, item: Record<string, un
     const raw = normalizeKey(item.projectType);
     if (!raw) return true;
     const isStudent = raw.includes("sinh vien") || raw.includes("student");
-    const isLecturer = raw.includes("giang vien") || raw.includes("cap truong") || raw.includes("co so") || raw.includes("lecturer");
+    const isLecturer =
+      raw.includes("giang vien") ||
+      raw.includes("cap truong") ||
+      raw.includes("co so") ||
+      raw.includes("lecturer") ||
+      raw.includes("hop tac quoc te");
     if (moduleKey === "student-research" && isLecturer && !isStudent) return false;
     if (moduleKey === "lecturer-topics" && isStudent && !isLecturer) return false;
   }

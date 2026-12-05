@@ -5,6 +5,7 @@ import {
   displayDate,
   guidanceStatus,
   num,
+  overviewStatus,
   projectStatus,
   registrationStatus,
   text,
@@ -25,7 +26,6 @@ export function normalizeModuleRecord(
   const base: JsonRecord = { ...raw, stt: withStt(raw, index) };
 
   if (moduleKey === "overview") {
-    const statusKey = text(raw.status) as "need_supplement" | "processing" | "on_time" | "done";
     return {
       ...base,
       id: text(raw.id, raw.taskId),
@@ -33,9 +33,7 @@ export function normalizeModuleRecord(
       department: text(raw.department, raw.module, raw.unit),
       assignee: text(raw.assignee, raw.assigneeName),
       deadline: displayDate(raw.deadline),
-      status: ["need_supplement", "processing", "on_time", "done"].includes(statusKey)
-        ? statusKey
-        : "processing",
+      status: overviewStatus(raw.status ?? raw.taskStatus),
       statusText: text(raw.statusText),
     };
   }

@@ -53,6 +53,16 @@ export function normalizeKey(value: unknown): string {
     .toLowerCase();
 }
 
+export function overviewStatus(
+  value: unknown,
+): "need_supplement" | "processing" | "on_time" | "done" {
+  const key = normalizeKey(value);
+  if (key === "need_supplement" || key.includes("bo sung")) return "need_supplement";
+  if (key === "on_time" || key.includes("dung han")) return "on_time";
+  if (key === "done" || key.includes("hoan thanh")) return "done";
+  return "processing";
+}
+
 export function projectStatus(value: unknown): "doing" | "pending_report" | "done" {
   const key = normalizeKey(value);
   if (key.includes("nop") || key.includes("nghiem thu") || key === "done" || key === "submitted") {

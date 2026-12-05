@@ -151,6 +151,7 @@ export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
       header: t.conference.colRegistration,
       render: (conf) => {
         const registration = conf.registrationStatus ?? "open";
+        const label = registration === "open" ? t.statuses.register : t.statuses[registration];
         return (
           <span
             className={`badge-tag-status ${
@@ -161,11 +162,14 @@ export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
                   : "badge-tag-status--info"
             }`}
           >
-            {t.statuses[registration]}
+            {label}
           </span>
         );
       },
-      csvValue: (conf) => t.statuses[conf.registrationStatus ?? "open"],
+      csvValue: (conf) => {
+        const registration = conf.registrationStatus ?? "open";
+        return registration === "open" ? t.statuses.register : t.statuses[registration];
+      },
     },
   ],
   detailTitle: (conf, { lang }) => trData(conf.conference, lang),
@@ -177,7 +181,13 @@ export const CONFERENCE_CONFIG: AcademicModuleDescriptor<ConferenceRecord> = {
     { label: t.conference.colLocation, value: (conf) => trData(conf.location, lang) },
     { label: t.conference.colField, value: (conf) => trData(conf.field, lang) },
     { label: t.conference.colStatus, value: (conf) => t.statuses[conf.status], highlight: true },
-    { label: t.conference.colRegistration, value: (conf) => t.statuses[conf.registrationStatus ?? "open"] },
+    {
+      label: t.conference.colRegistration,
+      value: (conf) => {
+        const registration = conf.registrationStatus ?? "open";
+        return registration === "open" ? t.statuses.register : t.statuses[registration];
+      },
+    },
   ],
   recordLabel: (conf) => conf.conference,
   modalTitleAdd: ({ t }) => `${t.crud.addTitlePrefix} ${t.conference.modalTitle}`,

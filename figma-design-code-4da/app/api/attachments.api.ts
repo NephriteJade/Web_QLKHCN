@@ -1,4 +1,4 @@
-import { apiForm, API_BASE, API_ROUTES } from "@/lib/api";
+import { apiBlob, apiForm, API_BASE, API_ROUTES } from "@/lib/api";
 import type { AttachmentMeta } from "@/types";
 
 export const attachmentsApi = {
@@ -11,4 +11,5 @@ export const attachmentsApi = {
     );
   },
   downloadUrl: (id: string) => `${API_BASE}${API_ROUTES.attachments.download(id)}`,
+  downloadBlob: (id: string) => apiBlob(API_ROUTES.attachments.download(id)),
 };
